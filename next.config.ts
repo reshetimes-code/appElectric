@@ -12,7 +12,8 @@ import type { NextConfig } from "next";
 // its stylesheet as an inline <style> tag at runtime.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // React dev mode needs eval() for debugging features; never in production.
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://storage.googleapis.com",
   "font-src 'self' data:",

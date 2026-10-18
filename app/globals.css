@@ -1,41 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8f1e6;
-  --foreground: #241c14;
+  --background: #f3f2f0;
+  --foreground: #171a1d;
 
   /* Brand green (from logo) — richer, warmer (olive-leaning, not teal) */
-  --color-brand-50: #f1f8e8;
-  --color-brand-100: #dcedc4;
-  --color-brand-200: #b9db92;
-  --color-brand-300: #8fc35e;
-  --color-brand-400: #66a838;
-  --color-brand-500: #488a24;
-  --color-brand-600: #3a701e;
-  --color-brand-700: #2f591a;
-  --color-brand-800: #274818;
-  --color-brand-900: #213c16;
+  --color-brand-50: #fbf6ea;
+  --color-brand-100: #f4e8c8;
+  --color-brand-200: #ead3a0;
+  --color-brand-300: #e0bf7c;
+  --color-brand-400: #d9b468;
+  --color-brand-500: #c49a45;
+  --color-brand-600: #9c7524;
+  --color-brand-700: #7e5d17;
+  --color-brand-800: #5f4510;
+  --color-brand-900: #46330c;
 
   /* Charcoal — warm near-black (brown-black, not blue-black) */
-  --color-charcoal-50: #f6f4f1;
-  --color-charcoal-100: #e9e3dc;
-  --color-charcoal-200: #d0c5b8;
-  --color-charcoal-300: #ab9c8a;
-  --color-charcoal-400: #85735f;
-  --color-charcoal-500: #63533f;
-  --color-charcoal-600: #4a3d2d;
-  --color-charcoal-700: #382d21;
-  --color-charcoal-800: #281f16;
-  --color-charcoal-900: #1c150f;
-  --color-charcoal-950: #120d08;
+  --color-charcoal-50: #f5f6f7;
+  --color-charcoal-100: #e6e8ea;
+  --color-charcoal-200: #cdd1d5;
+  --color-charcoal-300: #a3a9b0;
+  --color-charcoal-400: #7b828a;
+  --color-charcoal-500: #565c64;
+  --color-charcoal-600: #3e434a;
+  --color-charcoal-700: #2d3136;
+  --color-charcoal-800: #212529;
+  --color-charcoal-900: #171a1d;
+  --color-charcoal-950: #0e1013;
 
   /* Warm sand / cream neutrals */
-  --color-sand-50: #fdfaf5;
-  --color-sand-100: #f8f1e6;
-  --color-sand-200: #f0e3cd;
-  --color-sand-300: #e2cca4;
-  --color-sand-400: #cba876;
-  --color-sand-500: #ab8452;
+  --color-sand-50: #fafaf9;
+  --color-sand-100: #f3f2f0;
+  --color-sand-200: #e7e5e2;
+  --color-sand-300: #d4d1cc;
+  --color-sand-400: #b7b1a8;
+  --color-sand-500: #8f877b;
 
   /* Amber accent — sale / discount only */
   --color-amber-50: #fdf3e2;
@@ -156,4 +156,50 @@ html.a11y-pause-animations *::after {
   animation-play-state: paused !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+
+/* ---------- 3D effects ---------- */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+  will-change: transform;
+}
+.tilt-card:hover {
+  box-shadow: 0 30px 50px -20px rgba(18, 13, 8, 0.55);
+}
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.28), transparent 55%);
+}
+.tilt-card:hover .tilt-glare {
+  opacity: 1;
+}
+
+.reveal-3d {
+  opacity: 0;
+  transform: perspective(1200px) rotateX(10deg) translateY(50px);
+  transform-origin: 50% 100%;
+  transition: opacity 0.8s ease-out, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal-3d.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise > * {
+  animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hero-rise > *:nth-child(2) { animation-delay: 0.12s; }
+.hero-rise > *:nth-child(3) { animation-delay: 0.24s; }
+.hero-rise > *:nth-child(4) { animation-delay: 0.36s; }
+.hero-rise-1 {
+  animation: hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

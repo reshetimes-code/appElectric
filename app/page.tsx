@@ -1,4 +1,6 @@
 import { Hero } from "@/components/home/Hero";
+import { ScrollShowcase } from "@/components/home/ScrollShowcase";
+import { DepartmentSlider } from "@/components/home/DepartmentSlider";
 import { BrandStrip } from "@/components/home/BrandStrip";
 import { DepartmentCards } from "@/components/home/DepartmentCards";
 import { ProductRail } from "@/components/home/ProductRail";
@@ -8,6 +10,7 @@ import { PersonalImportTeaser } from "@/components/home/PersonalImportTeaser";
 import { LifestyleGrid } from "@/components/home/LifestyleGrid";
 import { Testimonials } from "@/components/home/Testimonials";
 import { VipCta } from "@/components/home/VipCta";
+import { Reveal } from "@/components/ui/Reveal";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +27,7 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScriptProps(organizationJsonLd())} />
       <Hero />
+      <DepartmentSlider />
       <BrandStrip />
       <DepartmentCards
         eyebrow={siteText(c, "departments.eyebrow")}
@@ -39,12 +43,13 @@ export default async function Home() {
           <ProductRail products={featured} />
         </Container>
       </section>
-      <BundleTeaser />
-      <WhyUs />
-      <PersonalImportTeaser />
-      <LifestyleGrid />
-      <Testimonials />
-      <VipCta />
+      <ScrollShowcase />
+      <Reveal><BundleTeaser /></Reveal>
+      <Reveal><WhyUs /></Reveal>
+      <Reveal><PersonalImportTeaser /></Reveal>
+      <Reveal><LifestyleGrid /></Reveal>
+      <Reveal><Testimonials /></Reveal>
+      <Reveal><VipCta /></Reveal>
     </>
   );
 }

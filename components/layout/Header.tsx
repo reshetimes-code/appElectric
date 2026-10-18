@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils";
 
 function IconLink({ href, count, label, children }: { href: string; count: number; label: string; children: React.ReactNode }) {
   return (
-    <Link href={href} aria-label={label} className="relative flex h-10 w-10 items-center justify-center rounded-full text-charcoal-700 hover:bg-sand-100">
+    <Link href={href} aria-label={label} className="relative flex h-10 w-10 items-center justify-center rounded-full text-charcoal-100 hover:bg-white/10">
       {children}
       {count > 0 && (
-        <span className="absolute -top-1 -end-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold text-white">
+        <span className="absolute -top-1 -end-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-400 px-1 text-[10px] font-semibold text-charcoal-950">
           {count}
         </span>
       )}
@@ -49,15 +49,15 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b bg-white backdrop-blur transition-shadow",
-        scrolled ? "border-sand-300 shadow-sm" : "border-transparent",
+        "sticky top-0 z-50 border-b bg-charcoal-900/90 backdrop-blur-xl transition-shadow",
+        scrolled ? "border-brand-500/30 shadow-lg shadow-black/30" : "border-white/10",
       )}
       onMouseLeave={() => setActiveMenu(null)}
     >
       <Container className="relative flex h-20 items-center gap-3 sm:h-24 sm:gap-6">
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-charcoal-700 hover:bg-sand-100 lg:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-charcoal-100 hover:bg-white/10 lg:hidden"
           onClick={() => setMobileOpen(true)}
           aria-label="פתח תפריט"
         >
@@ -88,7 +88,7 @@ export function Header() {
         </div>
       </Container>
 
-      <div className="border-y border-brand-100 bg-brand-50/70">
+      <div className="border-y border-white/10 bg-charcoal-800/70">
         <Container className="py-3">
           <div className="mx-auto max-w-xl">
             <SearchBox />
@@ -96,7 +96,7 @@ export function Header() {
         </Container>
       </div>
 
-      <nav className="relative hidden border-t border-sand-200 lg:block">
+      <nav className="relative hidden border-t border-white/10 lg:block">
         <Container className="flex h-12 items-center gap-7 overflow-x-auto">
           {categories.map((cat) => (
             <button
@@ -106,18 +106,18 @@ export function Header() {
               onFocus={() => setActiveMenu(cat.id)}
               className={cn(
                 "shrink-0 whitespace-nowrap text-sm font-medium transition-colors",
-                activeMenu === cat.id ? "text-brand-700" : "text-charcoal-700 hover:text-brand-700",
+                activeMenu === cat.id ? "text-brand-400" : "text-charcoal-100 hover:text-brand-400",
               )}
             >
               <Link href={`/category/${cat.slug}`}>{cat.nameHe}</Link>
             </button>
           ))}
-          <span className="mx-1 h-4 w-px shrink-0 bg-sand-300" />
+          <span className="mx-1 h-4 w-px shrink-0 bg-brand-500/50" />
           {SECONDARY_NAV_LINKS.filter((l) => l.href === "/bundles" || l.href === "/catalogs").map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="shrink-0 whitespace-nowrap text-sm font-medium text-charcoal-600 hover:text-brand-700"
+              className="shrink-0 whitespace-nowrap text-sm font-medium text-charcoal-300 hover:text-brand-400"
             >
               {link.label}
             </Link>

@@ -43,7 +43,14 @@ const chunkId = (docId: string, i: number) => `${docId}__c${i}`;
 
 export async function readJson<T>(filename: string, fallback: T): Promise<T> {
   const docId = docIdFor(filename);
-  const snap = await firestore.collection(COLLECTION).doc(docId).get();
+  let snap;
+  try {
+    snap = await firestore.collection(COLLECTION).doc(docId).get();
+  } catch (err) {
+    // Local dev without Google credentials: render with empty data instead of a 500.
+    if (process.env.NODE_ENV === "development") return fallback;
+    throw err;
+  }
   if (!snap.exists) return fallback;
   const chunks = snap.data()?.chunks;
   if (typeof chunks === "number") {

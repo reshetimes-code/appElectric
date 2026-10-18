@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { TiltCard } from "@/components/ui/TiltCard";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/Container";
@@ -12,9 +12,9 @@ export function DepartmentCards({ eyebrow, title, description }: { eyebrow: stri
     <section className="py-16 sm:py-20">
       <Container className="flex flex-col gap-8">
         <SectionHeading eyebrow={eyebrow} title={title} description={description} />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 [perspective:1400px] sm:grid-cols-3 lg:grid-cols-5">
           {categories.map((cat) => (
-            <Link
+            <TiltCard
               key={cat.id}
               href={`/category/${cat.slug}`}
               className="group relative aspect-[3/4] overflow-hidden rounded-[var(--radius-card)]"
@@ -30,7 +30,7 @@ export function DepartmentCards({ eyebrow, title, description }: { eyebrow: stri
               <span className="absolute bottom-4 start-4 font-heading text-base font-semibold text-white sm:text-lg">
                 {cat.nameHe}
               </span>
-            </Link>
+            </TiltCard>
           ))}
         </div>
       </Container>

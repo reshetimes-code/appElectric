@@ -6,11 +6,11 @@ type Variant = "primary" | "secondary" | "ghost" | "dark" | "outline-light";
 type Size = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+  primary: "bg-gradient-to-b from-brand-300 to-brand-500 text-charcoal-950 font-semibold hover:from-brand-200 hover:to-brand-400 shadow-[0_6px_20px_-6px_rgba(196,154,69,0.7)]",
   secondary: "bg-white text-charcoal-900 border border-sand-300 hover:border-charcoal-400",
   ghost: "bg-transparent text-charcoal-800 hover:bg-sand-200",
   dark: "bg-charcoal-900 text-white hover:bg-charcoal-800",
-  "outline-light": "bg-transparent text-white border border-white/50 hover:bg-white/10",
+  "outline-light": "bg-white/5 text-white border border-white/40 backdrop-blur hover:bg-white/15",
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
