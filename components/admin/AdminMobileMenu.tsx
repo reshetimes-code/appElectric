@@ -8,7 +8,7 @@ import { navForRole } from "./adminNav";
 import { AdminLogoutButton } from "./AdminLogoutButton";
 import { OrderNotificationBell } from "./OrderNotificationBell";
 
-export function AdminMobileMenu({ role = "admin" }: { role?: "admin" | "worker" }) {
+export function AdminMobileMenu({ role = "admin" }: { role?: "admin" | "editor" | "worker" }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -36,7 +36,7 @@ export function AdminMobileMenu({ role = "admin" }: { role?: "admin" | "worker" 
           <Menu size={24} />
         </button>
         <p className="font-heading text-base font-semibold text-charcoal-900">ניהול AppElectric</p>
-        {role === "admin" ? <OrderNotificationBell className="text-charcoal-700" /> : <span className="w-6" />}
+        {role !== "worker" ? <OrderNotificationBell className="text-charcoal-700" /> : <span className="w-6" />}
       </div>
 
       {open && (

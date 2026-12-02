@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
   },
   agentRules: false,
   images: {
+    qualities: [75, 90, 95],
     remotePatterns: [{ protocol: "https", hostname: "storage.googleapis.com", pathname: "/appelectric-510209-uploads/**" }],
   },
   async headers() {

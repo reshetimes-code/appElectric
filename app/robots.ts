@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/checkout", "/order-confirmation", "/cart"],
+        disallow: ["/checkout", "/order-confirmation", "/cart", "/delivery/"],
       },
     ],
     sitemap: "https://appelectric.example/sitemap.xml",

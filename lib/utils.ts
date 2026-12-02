@@ -54,7 +54,7 @@ export const AVAILABILITY_LABELS: Record<string, string> = {
   immediate: "זמין לאספקה מיידית",
   "in-stock": "במלאי",
   limited: "מלאי מוגבל",
-  "personal-import": "ייבוא אישי – צרו קשר למועד אספקה",
+  "personal-import": "בהזמנה מיוחדת – צרו קשר למועד אספקה",
   "out-of-stock": "אזל מהמלאי",
   "call-me-back": "חזרו אליי",
 };

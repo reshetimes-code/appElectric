@@ -33,8 +33,6 @@ export const IMAGE_SLOTS: ImageSlot[] = [
   { key: "lifestyle2", label: "גלריית השראה — תמונה 2", group: "דף הבית", fallback: PHOTOS.cookingTwoTone, aspect: 1 },
   { key: "lifestyle3", label: "גלריית השראה — תמונה 3", group: "דף הבית", fallback: PHOTOS.kitchenWood, aspect: 1 },
   { key: "lifestyle4", label: "גלריית השראה — תמונה 4", group: "דף הבית", fallback: PHOTOS.dishwasher, aspect: 1 },
-  { key: "importTeaser", label: "בלוק ייבוא אישי בדף הבית", group: "דף הבית", fallback: PHOTOS.kitchenBright, aspect: 4 / 3 },
-  { key: "importHero", label: "תמונת רקע בעמוד ייבוא אישי", group: "עמודים נוספים", fallback: PHOTOS.heroKitchen, aspect: 16 / 9 },
   { key: "about", label: "תמונה בעמוד אודות", group: "עמודים נוספים", fallback: PHOTOS.kitchenWood, aspect: 4 / 3 },
 ];
 
@@ -79,25 +77,13 @@ export const TEXT_SLOTS: TextSlot[] = [
   { key: "whyUs.eyebrow", label: "שורה קטנה", group: "דף הבית — למה AppElectric", fallback: "למה AppElectric" },
   { key: "whyUs.title", label: "כותרת", group: "דף הבית — למה AppElectric", fallback: "חוויית קניה ברמת שואו-רום" },
   { key: "whyUs.1.title", label: "יתרון 1 — כותרת", group: "דף הבית — למה AppElectric", fallback: "איכות פרימיום" },
-  { key: "whyUs.1.text", label: "יתרון 1 — טקסט", group: "דף הבית — למה AppElectric", fallback: "ייבוא אישי ומותגי יוקרה נבחרים, ללא פשרות על חומרים וגימור.", multiline: true },
+  { key: "whyUs.1.text", label: "יתרון 1 — טקסט", group: "דף הבית — למה AppElectric", fallback: "מותגי יוקרה נבחרים, ללא פשרות על חומרים וגימור.", multiline: true },
   { key: "whyUs.2.title", label: "יתרון 2 — כותרת", group: "דף הבית — למה AppElectric", fallback: "חדשנות" },
   { key: "whyUs.2.text", label: "יתרון 2 — טקסט", group: "דף הבית — למה AppElectric", fallback: "טכנולוגיות מכשירים מתקדמות, מעודכנות לפי הדגמים האחרונים בעולם.", multiline: true },
   { key: "whyUs.3.title", label: "יתרון 3 — כותרת", group: "דף הבית — למה AppElectric", fallback: "שירות ראשון" },
   { key: "whyUs.3.text", label: "יתרון 3 — טקסט", group: "דף הבית — למה AppElectric", fallback: "ליווי אישי וייעוץ מקצועי לאורך כל התהליך — לא רק עד לתשלום.", multiline: true },
   { key: "whyUs.4.title", label: "יתרון 4 — כותרת", group: "דף הבית — למה AppElectric", fallback: "לוגיסטיקה מקצועית" },
   { key: "whyUs.4.text", label: "יתרון 4 — טקסט", group: "דף הבית — למה AppElectric", fallback: "משלוח, תיאום התקנה ואפשרות לפינוי מכשיר ישן.", multiline: true },
-
-  // Personal import teaser
-  { key: "importTeaser.eyebrow", label: "שורה קטנה", group: "דף הבית — ייבוא אישי", fallback: "ייבוא אישי" },
-  { key: "importTeaser.title", label: "כותרת", group: "דף הבית — ייבוא אישי", fallback: "דגמים שלא תמצאו בשום מקום אחר בארץ" },
-  {
-    key: "importTeaser.description",
-    label: "תיאור",
-    group: "דף הבית — ייבוא אישי",
-    fallback: "צוות ה-VIP שלנו מאתר, מזמין ומלווה עבורכם דגמי יוקרה ייחודיים — משלב הייעוץ ועד ההתקנה בבית.",
-    multiline: true,
-  },
-  { key: "importTeaser.cta", label: "טקסט הכפתור", group: "דף הבית — ייבוא אישי", fallback: "לייעוץ ייבוא אישי" },
 
   // Lifestyle
   { key: "lifestyle.eyebrow", label: "שורה קטנה", group: "דף הבית — גלריית השראה", fallback: "השראה" },
@@ -128,13 +114,13 @@ export const TEXT_SLOTS: TextSlot[] = [
 
   // About
   { key: "about.eyebrow", label: "שורה קטנה", group: "עמוד אודות", fallback: "אודות AppElectric" },
-  { key: "about.title", label: "כותרת", group: "עמוד אודות", fallback: "מטבח יוקרה מתחיל בבחירה הנכונה" },
+  { key: "about.title", label: "כותרת", group: "עמוד אודות", fallback: "מכשירים טובים. ליווי אישי. מטבח שאוהבים." },
   {
     key: "about.p1",
     label: "פסקה ראשונה",
     group: "עמוד אודות",
     fallback:
-      "AppElectric הוקמה מתוך אמונה שקניית מכשירי חשמל למטבח צריכה להרגיש כמו ביקור בשואו-רום עיצוב — לא כמו חנות אלקטרוניקה רגילה. אנחנו עובדים עם מותגי היוקרה המובילים בעולם, מציעים שירות ייבוא אישי לדגמים ייחודיים, ומלווים כל לקוח באופן אישי מהייעוץ הראשוני ועד ההתקנה בבית.",
+      "מטבח הוא הלב של הבית, ומכשירי החשמל שבו הם מה שהופך אותו לחי. ב-AppElectric אנחנו מחברים אתכם למקררים, תנורים, כיריים, מדיחים, מכונות כביסה וטלוויזיות מהמותגים הטובים בעולם — עם ייעוץ אישי שמתחיל בשיחה על איך אתם חיים, ולא ברשימת מוצרים.",
     multiline: true,
   },
   {
@@ -142,7 +128,7 @@ export const TEXT_SLOTS: TextSlot[] = [
     label: "פסקה שנייה",
     group: "עמוד אודות",
     fallback:
-      "הצוות שלנו מורכב מאנשי מקצוע המכירים לעומק את עולם המכשירים המשולבים, אילוצי התקנה במטבחים מעוצבים, ולוגיסטיקת ייבוא מורכבת — כדי שאתם תוכלו להתמקד בבחירה שמתאימה לכם.",
+      "הצוות שלנו מכיר לעומק מכשירים משולבים, מידות נישה והתקנה במטבחים מעוצבים. אנחנו דואגים לכל מה שבדרך — מהבחירה, דרך המשלוח והתקנה מקצועית, ועד התמיכה אחרי הרכישה — כדי שתיהנו מהמטבח ולא תצטרכו לטרוח.",
     multiline: true,
   },
 ];

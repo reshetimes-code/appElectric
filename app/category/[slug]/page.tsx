@@ -68,7 +68,7 @@ export default async function CategoryDetailPage({
   return (
     <CatalogPage
       title={category.nameHe}
-      description={`מבחר ${category.nameHe} ממיטב המותגים העולמיים, עם אפשרות ייבוא אישי לדגמים נבחרים.`}
+      description={`מבחר ${category.nameHe} ממיטב המותגים העולמיים.`}
       breadcrumb={[{ label: category.nameHe }]}
       products={products}
       category={category}

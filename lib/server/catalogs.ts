@@ -9,6 +9,8 @@ export interface Catalog {
   url: string;
   /** Optional cover image (uploaded to the uploads bucket) shown on the public page. */
   coverUrl?: string;
+  /** Optional company link shown below the file. */
+  link?: string;
   createdAt: string;
 }
 

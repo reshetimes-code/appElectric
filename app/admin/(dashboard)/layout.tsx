@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const role = (await getSessionRole((await cookies()).get("appelectric_admin")?.value)) ?? "admin";
   const NAV = navForRole(role);
-  const isAdmin = role === "admin";
+  const isAdmin = role !== "worker";
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-e border-sand-300 bg-charcoal-950 p-5 text-charcoal-200 lg:flex">

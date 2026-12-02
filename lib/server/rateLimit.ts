@@ -13,9 +13,15 @@ if (typeof window !== "undefined") {
 // login, order lookup, order creation) — not on every request site-wide.
 const firestore = new Firestore({ projectId: "appelectric-510209" });
 
+// The site's public address. A Google load balancer appends "<client>, <its own address>" to x-forwarded-for.
+const SITE_IP = "136.81.93.127";
+
+/** Google's front end appends the address it actually saw to the END of x-forwarded-for; everything before
+ * that is sent by the caller and can be faked. Revisit if the site's IP changes or a CDN is put in front. */
 export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
+  const hops = (request.headers.get("x-forwarded-for") ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+  if (hops.at(-1) === SITE_IP) hops.pop();
+  return hops.at(-1) || "unknown";
 }
 
 /** Returns true if this call is allowed, false if the limit was already hit

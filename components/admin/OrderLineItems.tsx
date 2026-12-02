@@ -21,11 +21,11 @@ interface LineItem {
 export function OrderLineItems({
   items,
   deliveryAddress,
-  notesFor,
+  notes,
 }: {
   items: LineItem[];
   deliveryAddress: string;
-  notesFor: (lineId: string) => string;
+  notes: string;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const allSelected = items.length > 0 && selected.size === items.length;
@@ -48,7 +48,7 @@ export function OrderLineItems({
     const params = new URLSearchParams({
       items: JSON.stringify(chosen.map((i) => ({ productName: i.name, quantity: i.quantity }))),
       deliveryAddress,
-      notes: notesFor(lineIds[0]),
+      notes,
     });
     return `/admin/purchase-orders/new?${params.toString()}`;
   }

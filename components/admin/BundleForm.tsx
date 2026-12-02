@@ -178,7 +178,7 @@ export function BundleForm({
                     className="flex flex-col overflow-hidden rounded-lg border border-sand-200 text-start hover:border-brand-500"
                   >
                     <div className="relative aspect-square w-full bg-sand-100">
-                      {p.image && <Image src={p.image} alt={p.nameHe} fill sizes="160px" className="object-cover" />}
+                      {p.image && <Image src={p.image} alt={p.nameHe} fill sizes="160px" className="object-contain p-1" />}
                     </div>
                     <div className="p-2">
                       <p className="line-clamp-2 text-xs font-medium text-charcoal-900">{p.nameHe}</p>
@@ -199,7 +199,7 @@ export function BundleForm({
             return (
               <div key={row.key} className="flex flex-col gap-2 rounded-[var(--radius-control)] border border-sand-200 p-3 sm:flex-row sm:items-end">
                 <div className="relative h-16 w-16 shrink-0 self-center overflow-hidden rounded-lg bg-sand-100">
-                  {product?.image && <Image src={product.image} alt={product.nameHe} fill sizes="64px" className="object-cover" />}
+                  {product?.image && <Image src={product.image} alt={product.nameHe} fill sizes="64px" className="object-contain p-1" />}
                 </div>
                 <div className="flex-1">
                   <p className="mb-1 text-xs text-charcoal-500">מוצר</p>

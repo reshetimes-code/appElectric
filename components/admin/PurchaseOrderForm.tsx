@@ -176,16 +176,6 @@ export function PurchaseOrderForm({
                   className="h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
                 />
               </div>
-              <div className="sm:w-32">
-                <label className="mb-1 block text-xs text-charcoal-500">מחיר עלות (₪)</label>
-                <input
-                  type="number"
-                  placeholder="0"
-                  value={row.costPrice}
-                  onChange={(e) => updateRow(row.key, { costPrice: e.target.value })}
-                  className="h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
-                />
-              </div>
               <div className="sm:w-24">
                 <label className="mb-1 block text-xs text-charcoal-500">כמות</label>
                 <input
@@ -193,6 +183,16 @@ export function PurchaseOrderForm({
                   min={1}
                   value={row.quantity}
                   onChange={(e) => updateRow(row.key, { quantity: e.target.value })}
+                  className="h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
+                />
+              </div>
+              <div className="sm:w-32">
+                <label className="mb-1 block text-xs text-charcoal-500">מחיר עלות (₪)</label>
+                <input
+                  type="number"
+                  placeholder="0"
+                  value={row.costPrice}
+                  onChange={(e) => updateRow(row.key, { costPrice: e.target.value })}
                   className="h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
                 />
               </div>

@@ -10,7 +10,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   general: "כללי",
   delivery: "משלוח",
   warranty: "אחריות",
-  import: "ייבוא אישי",
+  import: "הזמנה מיוחדת",
   payment: "תשלום",
 };
 

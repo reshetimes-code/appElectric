@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
-import { notifyNewOrder } from "@/lib/alert";
+import { notifyNewOrder, notifyDeliverySigned } from "@/lib/alert";
 import { formatPrice, cn } from "@/lib/utils";
-import type { CustomerOrder } from "@/lib/types";
+import type { CustomerOrder, DeliveryNote } from "@/lib/types";
 
 const LAST_SEEN_KEY = "ae_admin_last_seen_order_id";
+const ALERTED_NOTES_KEY = "ae_admin_alerted_delivery_notes";
 const POLL_MS = 20_000;
 
 /**
@@ -24,6 +25,7 @@ const POLL_MS = 20_000;
 export function OrderNotificationBell({ className }: { className?: string }) {
   const router = useRouter();
   const [newCount, setNewCount] = useState(0);
+  const [signed, setSigned] = useState<DeliveryNote[]>([]);
   const lastSeenIdRef = useRef<string | null>(null);
   const initializedRef = useRef(false);
   const alertingRef = useRef(false);
@@ -89,8 +91,42 @@ export function OrderNotificationBell({ className }: { className?: string }) {
       alertingRef.current = false;
     }
 
-    poll();
-    const interval = setInterval(poll, POLL_MS);
+    // Signed delivery notes that no admin has opened yet; each pops up once per browser.
+    async function pollSigned() {
+      let notes: DeliveryNote[];
+      try {
+        const res = await fetch("/api/admin/delivery-notes", { cache: "no-store" });
+        if (!res.ok) return;
+        ({ notes } = (await res.json()) as { notes: DeliveryNote[] });
+      } catch {
+        return;
+      }
+      if (cancelled) return;
+      const unseen = notes.filter((n) => n.signature && n.seenByAdmin === false);
+      setSigned(unseen);
+      if (alertingRef.current) return;
+
+      let alerted: string[] = [];
+      try {
+        alerted = JSON.parse(localStorage.getItem(ALERTED_NOTES_KEY) || "[]");
+      } catch {}
+      const fresh = unseen.find((n) => !alerted.includes(n.id));
+      if (!fresh) return;
+      try {
+        localStorage.setItem(ALERTED_NOTES_KEY, JSON.stringify([...alerted, fresh.id].slice(-100)));
+      } catch {}
+      alertingRef.current = true;
+      const viewIt = await notifyDeliverySigned(fresh);
+      alertingRef.current = false;
+      if (viewIt && !cancelled) router.push(`/admin/delivery-notes/${fresh.id}`);
+    }
+
+    const tick = () => {
+      poll();
+      pollSigned();
+    };
+    tick();
+    const interval = setInterval(tick, POLL_MS);
     return () => {
       cancelled = true;
       clearInterval(interval);
@@ -98,11 +134,15 @@ export function OrderNotificationBell({ className }: { className?: string }) {
   }, [router]);
 
   return (
-    <Link href="/admin/orders" className={cn("relative", className)} aria-label="הזמנות חדשות">
+    <Link
+      href={signed.length > 0 ? `/admin/delivery-notes/${signed[0].id}` : "/admin/orders"}
+      className={cn("relative", className)}
+      aria-label="התראות"
+    >
       <Bell size={17} />
-      {newCount > 0 && (
+      {newCount + signed.length > 0 && (
         <span className="absolute -end-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold leading-none text-white">
-          {newCount > 99 ? "99+" : newCount}
+          {newCount + signed.length > 99 ? "99+" : newCount + signed.length}
         </span>
       )}
     </Link>

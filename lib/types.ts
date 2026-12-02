@@ -133,6 +133,16 @@ export interface Subcategory {
   id: string;
   slug: string;
   nameHe: string;
+  /** Heading this subcategory is listed under in the mega menu (e.g. "מקררים לפי סוג"). */
+  group?: string;
+  /** Keep it out of the nav menus (the subcategory still exists for filing products). */
+  menuHidden?: boolean;
+}
+
+/** A "לפי מותג" block in a category's mega menu — links to the category filtered by brand. */
+export interface CategoryBrandGroup {
+  title: string;
+  brands: { slug: string; nameHe: string }[];
 }
 
 export interface Category {
@@ -142,7 +152,10 @@ export interface Category {
   departmentId: string;
   image: string;
   subcategories: Subcategory[];
+  brandGroups?: CategoryBrandGroup[];
   filterKind: "cooling" | "cooking" | "laundry" | "dishwasher" | "multimedia" | "generic";
+  /** When set, the category is not a top-level nav item: it is listed inside this parent category's mega menu. */
+  menuParentId?: string;
 }
 
 export interface Department {
@@ -206,6 +219,8 @@ export interface CartLine {
   quantity: number;
   services: CartServiceSelection[];
   bundleId?: string;
+  /** Name of a manually-entered product that isn't in the catalog (admin manual orders); productId is then a synthetic `custom-…` id. */
+  customName?: string;
   priceOverride?: number; // set when added via a bundle, whose per-item price replaces the product's own catalog price
 }
 
@@ -221,6 +236,9 @@ export interface CustomerOrder {
   customer: { name: string; phone: string; email?: string; address: string; city: string };
   notes?: string;
   status: OrderStatus;
+  /** Purchase orders auto-created from this order (set once the procurement automation ran). */
+  purchaseOrderIds?: string[];
+  procurementSentAt?: string;
 }
 
 export type LeadSource = "vip" | "personal-import" | "trade-in" | "contact";
@@ -278,4 +296,52 @@ export interface PurchaseOrder {
   sentAt?: string;
   updatedAt: string;
   sentVia?: ("whatsapp" | "email")[];
+  /** Customer to coordinate the delivery with (name + phone only — never email or order notes). */
+  customerName?: string;
+  customerPhone?: string;
+  /** Set when the supplier pressed "קיבלתי את ההזמנה" on their page. */
+  confirmedAt?: string;
+}
+
+export interface QuoteItem {
+  productName: string;
+  /** Unit price offered to the customer, in ₪. */
+  price: number;
+  quantity: number;
+}
+export interface Quote {
+  id: string;
+  quoteNumber: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  customerAddress?: string;
+  customerCity?: string;
+  items: QuoteItem[];
+  /** Flat discount in ₪, subtracted from the items total. */
+  discount?: number;
+  notes?: string;
+  /** ISO date (yyyy-mm-dd) the offer is valid until. */
+  validUntil?: string;
+  createdAt: string;
+}
+
+export interface DeliveryNote {
+  id: string;
+  noteNumber: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  customerAddress?: string;
+  customerCity?: string;
+  items: QuoteItem[];
+  discount?: number;
+  notes?: string;
+  /** ISO date (yyyy-mm-dd) of the delivery. */
+  deliveryDate?: string;
+  createdAt: string;
+  /** Set once, when the customer signs on the public page. */
+  signature?: { name: string; image: string; signedAt: string };
+  /** False from the moment of signing until an admin opens the note. */
+  seenByAdmin?: boolean;
 }

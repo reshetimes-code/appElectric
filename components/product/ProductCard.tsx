@@ -41,14 +41,15 @@ export function ProductCard({ product, className }: { product: Product; classNam
       )}
     >
       <div className="relative">
-        <Link href={`/product/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden">
+        <Link href={`/product/${product.slug}`} className="relative block aspect-square overflow-hidden bg-white">
           {product.images[0] ? (
             <Image
               src={product.images[0]}
               alt={product.nameHe}
               fill
+              quality={90}
               sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 45vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
             <ApplianceArt kind={product.artKind} className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]" />

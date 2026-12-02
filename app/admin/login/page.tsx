@@ -10,6 +10,7 @@ import { showError } from "@/lib/alert";
 import { useGlobalLoading } from "@/lib/context/GlobalLoadingContext";
 
 function LoginForm() {
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -24,7 +25,7 @@ function LoginForm() {
       fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password, username }),
       }),
     );
     setLoading(false);
@@ -45,14 +46,22 @@ function LoginForm() {
             <Lock size={20} />
           </div>
           <h1 className="font-heading text-xl font-semibold text-charcoal-900">כניסת מנהל</h1>
-          <p className="text-sm text-charcoal-500">אזור זה מוגן — יש להזין סיסמת מנהל.</p>
+          <p className="text-sm text-charcoal-500">אזור זה מוגן — יש להזין שם משתמש וסיסמה.</p>
         </div>
+        <label className="mb-1.5 block text-sm text-charcoal-600">שם משתמש</label>
+        <input
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          autoFocus
+          autoComplete="username"
+          className="mb-3 h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
+        />
         <label className="mb-1.5 block text-sm text-charcoal-600">סיסמה</label>
         <input
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          autoFocus
+          autoComplete="current-password"
           className="mb-3 h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
         />
         <Button type="submit" size="lg" fullWidth disabled={loading} className="mt-3">

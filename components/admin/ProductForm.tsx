@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { useDelayedPending } from "@/lib/hooks/useDelayedPending";
 import { ImageUploader } from "@/components/admin/ImageUploader";
-import { showError } from "@/lib/alert";
+import { showError, chooseMenuPlacement } from "@/lib/alert";
 import { AVAILABILITY_LABELS } from "@/lib/utils";
 import { useGlobalLoading } from "@/lib/context/GlobalLoadingContext";
 import { PRODUCT_LIMITS } from "@/lib/productLimits";
@@ -22,7 +22,7 @@ function CharCount({ length, max }: { length: number; max: number }) {
 }
 
 interface FormBrand { id: string; nameHe: string }
-interface FormCategory { id: string; nameHe: string; subcategories: { id: string; nameHe: string }[] }
+interface FormCategory { id: string; nameHe: string; menuParentId?: string; subcategories: { id: string; nameHe: string }[]; brandIds?: string[] }
 
 const AVAILABILITY_OPTIONS: Product["availabilityStatus"][] = [
   "immediate",
@@ -97,11 +97,25 @@ export function ProductForm({
   const [addingScreenSize, setAddingScreenSize] = useState(false);
   const [newScreenSize, setNewScreenSize] = useState("");
   const [creatingScreenSize, setCreatingScreenSize] = useState(false);
+  const [specRows, setSpecRows] = useState<{ label: string; value: string }[]>(
+    () => initial?.specGroups.flatMap((g) => g.items.map((i) => ({ label: i.label, value: i.value }))) ?? [],
+  );
+  const [specsTouched, setSpecsTouched] = useState(false);
+  function changeSpecs(rows: { label: string; value: string }[]) {
+    setSpecRows(rows);
+    setSpecsTouched(true);
+  }
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
+  const [imagesTouched, setImagesTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const showSpinner = useDelayedPending(saving, 500);
 
   const activeCategory = categoryList.find((c) => c.id === categoryId);
+  // Only brands that belong to the chosen category (plus the one already selected / just created).
+  const [createdBrandIds, setCreatedBrandIds] = useState<string[]>([]);
+  const visibleBrands = activeCategory?.brandIds?.length
+    ? brandList.filter((b) => activeCategory.brandIds!.includes(b.id) || b.id === brandId || createdBrandIds.includes(b.id))
+    : brandList;
 
   async function createBrand() {
     if (!newBrandName.trim()) {
@@ -124,6 +138,7 @@ export function ProductForm({
     }
     const { brand } = await res.json();
     setBrandList((prev) => [...prev, brand]);
+    setCreatedBrandIds((prev) => [...prev, brand.id]);
     setBrandId(brand.id);
     setNewBrandName("");
     setAddingBrand(false);
@@ -189,6 +204,12 @@ export function ProductForm({
       showError("יש להזין שם קטגוריה");
       return;
     }
+    // Ask where the new category lives in the storefront nav: its own item in the bar, or inside another category's menu.
+    const placement = await chooseMenuPlacement(
+      newCategoryName.trim(),
+      categoryList.filter((c) => !c.menuParentId).map((c) => ({ id: c.id, name: c.nameHe })),
+    );
+    if (!placement) return; // popup dismissed — nothing is created
     setCreatingCategory(true);
     const res = await withLoading(() =>
       fetch("/api/admin/categories", {
@@ -204,7 +225,17 @@ export function ProductForm({
       return;
     }
     const { category } = await res.json();
-    setCategoryList((prev) => [...prev, category]);
+    let menuParentId: string | undefined;
+    if (placement.parentId) {
+      const placed = await fetch("/api/admin/menu", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ categoryId: category.id, parentId: placement.parentId }),
+      });
+      if (placed.ok) menuParentId = placement.parentId;
+      else showError("הקטגוריה נוצרה, אך השיוך לתפריט נכשל — אפשר לשייך בעמוד \"תפריט ראשי\"");
+    }
+    setCategoryList((prev) => [...prev, { ...category, menuParentId }]);
     setCategoryId(category.id);
     setSubcategoryId(category.subcategories[0]?.id ?? "");
     setNewCategoryName("");
@@ -233,6 +264,7 @@ export function ProductForm({
       stockQuantity: stockQuantityForStatus(availabilityStatus, initial?.stockQuantity ?? 0),
       availabilityStatus,
       screenSizeInch: screenSizeInch ? Number(screenSizeInch) : undefined,
+      ...(specsTouched ? { specs: specRows } : {}),
     };
     const url =
       mode === "details"
@@ -247,6 +279,20 @@ export function ProductForm({
         body: JSON.stringify(payload),
       }),
     );
+    if (res.ok && mode === "details" && imagesTouched) {
+      const imgRes = await withLoading(() =>
+        fetch(`/api/admin/products/${productId}/images`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ images }),
+        }),
+      );
+      if (!imgRes.ok) {
+        setSaving(false);
+        showError("הפרטים נשמרו אך שמירת התמונות נכשלה");
+        return;
+      }
+    }
     setSaving(false);
     if (res.ok) {
       router.push("/admin/products");
@@ -259,10 +305,10 @@ export function ProductForm({
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
-      {mode === "full" && (
+      {(
         <div className="rounded-[var(--radius-card)] border border-sand-300 bg-white p-5">
           <h2 className="mb-4 font-heading text-base font-semibold text-charcoal-900">תמונות המוצר</h2>
-          <ImageUploader images={images} onChange={setImages} />
+          <ImageUploader images={images} onChange={(v) => { setImages(v); setImagesTouched(true); }} />
           <p className="mt-2 text-xs text-charcoal-400">התמונה הראשונה תוצג ככרטיס המוצר הראשי.</p>
         </div>
       )}
@@ -292,12 +338,50 @@ export function ProductForm({
       </div>
 
       <div className="rounded-[var(--radius-card)] border border-sand-300 bg-white p-5">
+        <h2 className="mb-1 font-heading text-base font-semibold text-charcoal-900">מפרט טכני</h2>
+        <p className="mb-4 text-xs text-charcoal-400">שורות של שם וערך (למשל: נפח — 430 ליטר). מוצג בדף המוצר.</p>
+        <div className="flex flex-col gap-2">
+          {specRows.map((row, i) => (
+            <div key={i} className="flex gap-2">
+              <input
+                value={row.label}
+                onChange={(e) => changeSpecs(specRows.map((r, j) => (j === i ? { ...r, label: e.target.value } : r)))}
+                placeholder="שם (נפח)"
+                className="h-11 min-w-0 flex-1 rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
+              />
+              <input
+                value={row.value}
+                onChange={(e) => changeSpecs(specRows.map((r, j) => (j === i ? { ...r, value: e.target.value } : r)))}
+                placeholder="ערך (430 ליטר)"
+                className="h-11 min-w-0 flex-1 rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => changeSpecs(specRows.filter((_, j) => j !== i))}
+                aria-label="מחיקת שורה"
+                className="h-11 w-11 shrink-0 rounded-full text-charcoal-400 hover:bg-red-50 hover:text-red-600"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => changeSpecs([...specRows, { label: "", value: "" }])}
+          className="mt-3 text-sm font-medium text-brand-700 hover:underline"
+        >
+          + הוספת שורה
+        </button>
+      </div>
+
+      <div className="rounded-[var(--radius-card)] border border-sand-300 bg-white p-5">
         <h2 className="mb-4 font-heading text-base font-semibold text-charcoal-900">סיווג</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label className="mb-1 block text-sm text-charcoal-600">מותג *</label>
             <select value={brandId} onChange={(e) => setBrandId(e.target.value)} className="h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm">
-              {brandList.map((b) => (
+              {visibleBrands.map((b) => (
                 <option key={b.id} value={b.id}>{b.nameHe}</option>
               ))}
             </select>
@@ -311,7 +395,7 @@ export function ProductForm({
                 מותג חדש
               </button>
             ) : (
-              <div className="mt-1.5 flex items-center gap-1.5">
+              <div className="mt-1.5 flex flex-col gap-2">
                 <input
                   value={newBrandName}
                   onChange={(e) => setNewBrandName(e.target.value)}
@@ -323,22 +407,24 @@ export function ProductForm({
                   }}
                   placeholder="שם המותג החדש"
                   autoFocus
-                  className="h-9 flex-1 rounded-[var(--radius-control)] border border-sand-300 px-2.5 text-sm"
+                  className="h-10 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
                 />
-                <Button type="button" onClick={createBrand} size="sm" disabled={creatingBrand}>
-                  {creatingBrand ? <Spinner size={15} /> : "הוסף"}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddingBrand(false);
-                    setNewBrandName("");
-                  }}
-                  aria-label="ביטול"
-                  className="rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100"
-                >
-                  <X size={15} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <Button type="button" onClick={createBrand} size="sm" disabled={creatingBrand}>
+                    {creatingBrand ? <Spinner size={15} /> : "הוסף"}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingBrand(false);
+                      setNewBrandName("");
+                    }}
+                    aria-label="ביטול"
+                    className="rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -350,6 +436,10 @@ export function ProductForm({
                 setCategoryId(e.target.value);
                 const cat = categoryList.find((c) => c.id === e.target.value);
                 setSubcategoryId(cat?.subcategories[0]?.id ?? "");
+                // Keep the brand valid for the new category (a TV can't stay on a kitchen-only brand).
+                if (cat?.brandIds?.length && !cat.brandIds.includes(brandId)) {
+                  setBrandId(brandList.find((b) => cat.brandIds!.includes(b.id))?.id ?? brandId);
+                }
                 setAddingSubcategory(false);
                 setNewSubcategoryName("");
               }}
@@ -369,7 +459,7 @@ export function ProductForm({
                 קטגוריה חדשה
               </button>
             ) : (
-              <div className="mt-1.5 flex items-center gap-1.5">
+              <div className="mt-1.5 flex flex-col gap-2">
                 <input
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
@@ -381,22 +471,24 @@ export function ProductForm({
                   }}
                   placeholder="שם הקטגוריה החדשה"
                   autoFocus
-                  className="h-9 flex-1 rounded-[var(--radius-control)] border border-sand-300 px-2.5 text-sm"
+                  className="h-10 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
                 />
-                <Button type="button" onClick={createCategory} size="sm" disabled={creatingCategory}>
-                  {creatingCategory ? <Spinner size={15} /> : "הוסף"}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddingCategory(false);
-                    setNewCategoryName("");
-                  }}
-                  aria-label="ביטול"
-                  className="rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100"
-                >
-                  <X size={15} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <Button type="button" onClick={createCategory} size="sm" disabled={creatingCategory}>
+                    {creatingCategory ? <Spinner size={15} /> : "הוסף"}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingCategory(false);
+                      setNewCategoryName("");
+                    }}
+                    aria-label="ביטול"
+                    className="rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -417,7 +509,7 @@ export function ProductForm({
                 תת-קטגוריה חדשה
               </button>
             ) : (
-              <div className="mt-1.5 flex items-center gap-1.5">
+              <div className="mt-1.5 flex flex-col gap-2">
                 <input
                   value={newSubcategoryName}
                   onChange={(e) => setNewSubcategoryName(e.target.value)}
@@ -429,22 +521,24 @@ export function ProductForm({
                   }}
                   placeholder="שם תת-הקטגוריה החדשה"
                   autoFocus
-                  className="h-9 flex-1 rounded-[var(--radius-control)] border border-sand-300 px-2.5 text-sm"
+                  className="h-10 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm"
                 />
-                <Button type="button" onClick={createSubcategory} size="sm" disabled={creatingSubcategory}>
-                  {creatingSubcategory ? <Spinner size={15} /> : "הוסף"}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddingSubcategory(false);
-                    setNewSubcategoryName("");
-                  }}
-                  aria-label="ביטול"
-                  className="rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100"
-                >
-                  <X size={15} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <Button type="button" onClick={createSubcategory} size="sm" disabled={creatingSubcategory}>
+                    {creatingSubcategory ? <Spinner size={15} /> : "הוסף"}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingSubcategory(false);
+                      setNewSubcategoryName("");
+                    }}
+                    aria-label="ביטול"
+                    className="rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -479,56 +573,6 @@ export function ProductForm({
                 <option key={s} value={s}>{AVAILABILITY_LABELS[s]}</option>
               ))}
             </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm text-charcoal-600">גודל מסך (אינץ&apos;)</label>
-            <select value={screenSizeInch} onChange={(e) => setScreenSizeInch(e.target.value)} className="h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm">
-              <option value="">לא רלוונטי</option>
-              {screenSizeList.map((s) => (
-                <option key={s} value={s}>{s}&quot;</option>
-              ))}
-            </select>
-            {!addingScreenSize ? (
-              <button
-                type="button"
-                onClick={() => setAddingScreenSize(true)}
-                className="mt-1.5 flex items-center gap-1 text-xs font-medium text-brand-700 hover:text-brand-800"
-              >
-                <Plus size={13} />
-                גודל חדש
-              </button>
-            ) : (
-              <div className="mt-1.5 flex items-center gap-1.5">
-                <input
-                  type="number"
-                  value={newScreenSize}
-                  onChange={(e) => setNewScreenSize(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      createScreenSize();
-                    }
-                  }}
-                  placeholder="גודל באינץ'"
-                  autoFocus
-                  className="h-9 flex-1 rounded-[var(--radius-control)] border border-sand-300 px-2.5 text-sm"
-                />
-                <Button type="button" onClick={createScreenSize} size="sm" disabled={creatingScreenSize}>
-                  {creatingScreenSize ? <Spinner size={15} /> : "הוסף"}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAddingScreenSize(false);
-                    setNewScreenSize("");
-                  }}
-                  aria-label="ביטול"
-                  className="rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100"
-                >
-                  <X size={15} />
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>

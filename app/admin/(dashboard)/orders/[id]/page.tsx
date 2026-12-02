@@ -6,7 +6,11 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 import { OrderStatusControls } from "@/components/admin/OrderStatusControls";
-import { OrderLineItems } from "@/components/admin/OrderLineItems";
+import { OrderProcurement } from "@/components/admin/OrderProcurement";
+import { getSuppliers } from "@/lib/server/suppliers";
+import { getProductSuppliers } from "@/lib/server/productSuppliers";
+import { getProductCosts } from "@/lib/server/productCosts";
+import { getPurchaseOrders } from "@/lib/server/purchaseOrders";
 import { Pencil } from "lucide-react";
 import type { OrderStatus } from "@/lib/types";
 
@@ -18,7 +22,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const order = await getOrderById(id);
   if (!order) notFound();
 
-  const allProducts = await getAllProducts();
+  const [allProducts, suppliers, productSuppliers, allPos] = await Promise.all([getAllProducts(), getSuppliers(), getProductSuppliers(), getPurchaseOrders()]);
+  const costs = await getProductCosts();
   const productMap = new Map(allProducts.map((p) => [p.id, p]));
   const address = `${order.customer.address}, ${order.customer.city}`;
 
@@ -64,6 +69,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <dt className="text-xs text-charcoal-400">משלוח</dt>
             <dd className="text-charcoal-900">{order.deliveryOption}</dd>
           </div>
+          <div>
+            <dt className="text-xs text-charcoal-400">סה&quot;כ הזמנה</dt>
+            <dd className="font-semibold text-charcoal-900">{formatPrice(order.subtotal)}</dd>
+          </div>
           {order.notes && (
             <div className="sm:col-span-2">
               <dt className="text-xs text-charcoal-400">הערות</dt>
@@ -73,23 +82,21 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </dl>
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-sand-300 bg-white p-6">
-        <h2 className="mb-3 font-heading text-sm font-semibold text-charcoal-900">פריטים בהזמנה</h2>
-        <OrderLineItems
-          items={order.lines.map((line) => ({
-            lineId: line.id,
-            name: productMap.get(line.productId)?.nameHe ?? "מוצר לא ידוע",
-            quantity: line.quantity,
-            unitPrice: line.priceOverride ?? productMap.get(line.productId)?.price,
-          }))}
-          deliveryAddress={address}
-          notesFor={() => `עבור הזמנת לקוח ${order.orderNumber} (${order.customer.name}, ${order.customer.phone})`}
-        />
-        <div className="mt-3 flex justify-between border-t border-sand-200 pt-3 text-sm font-semibold text-charcoal-900">
-          <span>סה&quot;כ הזמנה</span>
-          <span>{formatPrice(order.subtotal)}</span>
-        </div>
-      </div>
+      <OrderProcurement
+        orderId={order.id}
+        lines={order.lines.map((l) => ({
+          productId: l.productId,
+          name: l.customName ?? productMap.get(l.productId)?.nameHe ?? "מוצר לא ידוע",
+          quantity: l.quantity,
+          supplierId: productSuppliers[l.productId] ?? "",
+          cost: costs[l.productId] ?? 0,
+        }))}
+        suppliers={suppliers.map((s) => ({ id: s.id, name: s.name, email: s.email }))}
+        sentAt={order.procurementSentAt}
+        createdPos={allPos
+          .filter((po) => order.purchaseOrderIds?.includes(po.id))
+          .map((po) => ({ id: po.id, poNumber: po.poNumber, supplierName: po.supplierName, status: po.status }))}
+      />
 
       <OrderStatusControls orderId={order.id} status={order.status} />
     </div>

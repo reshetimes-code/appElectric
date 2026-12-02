@@ -20,7 +20,9 @@ export async function getAdminBrands(): Promise<Brand[]> {
 
 /** Static catalog brands + admin-added ones — what the product form offers. */
 export async function getAllBrands(): Promise<Brand[]> {
-  return [...seedBrands, ...(await getAdminBrands())];
+  // A brand that exists both built-in and admin-created (same slug) is listed once — the built-in one wins.
+  const seedSlugs = new Set(seedBrands.map((b) => b.slug));
+  return [...seedBrands, ...(await getAdminBrands()).filter((b) => !seedSlugs.has(b.slug))];
 }
 
 export async function createAdminBrand(nameHe: string): Promise<Brand> {

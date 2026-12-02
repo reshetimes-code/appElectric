@@ -6,9 +6,13 @@ import { ToastProvider } from "@/components/ui/ToastProvider";
 import { CartProvider } from "@/lib/context/CartContext";
 import { FavoritesProvider } from "@/lib/context/FavoritesContext";
 import { CompareProvider } from "@/lib/context/CompareContext";
+import { getMenuPlacement } from "@/lib/server/menuPlacement";
+import { getCategoryNames } from "@/lib/server/categoryNames";
 import { CatalogProvider } from "@/lib/context/CatalogContext";
 import { GlobalLoadingProvider } from "@/lib/context/GlobalLoadingContext";
 import { GlobalLoadingOverlay } from "@/components/ui/GlobalLoadingOverlay";
+import { NavigationLoader } from "@/components/ui/NavigationLoader";
+import { Suspense } from "react";
 import { getAdminCategories } from "@/lib/server/adminCategories";
 import { getAdminProducts } from "@/lib/server/adminProducts";
 import { getSiteContent } from "@/lib/server/siteContent";
@@ -26,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | AppElectric",
   },
   description:
-    "AppElectric — חנות פרימיום למכשירי חשמל ומטבח יוקרתיים: קירור, בישול, כביסה, מדיחים ומולטימדיה. ייבוא אישי ושירות VIP אישי.",
+    "AppElectric — חנות פרימיום למכשירי חשמל ומטבח יוקרתיים: קירור, בישול, כביסה, מדיחים ומולטימדיה, ושירות VIP אישי.",
   openGraph: {
     type: "website",
     locale: "he_IL",
@@ -48,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // CatalogProvider) so the header nav / department cards show admin-added
   // categories and products on first paint — see the comment in
   // CatalogContext.tsx for why this matters.
-  const [initialCategories, initialProducts, siteContent] = await Promise.all([getAdminCategories(), getAdminProducts(), getSiteContent()]);
+  const [initialCategories, initialProducts, siteContent, menuPlacement, categoryNames] = await Promise.all([getAdminCategories(), getAdminProducts(), getSiteContent(), getMenuPlacement(), getCategoryNames()]);
   const categoryImages = Object.fromEntries(
     Object.entries(siteContent.images)
       .filter(([key]) => key.startsWith("category:"))
@@ -60,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-full flex-col bg-sand-100 font-sans antialiased">
         <ToastProvider>
           <GlobalLoadingProvider>
-            <CatalogProvider initialCategories={initialCategories} initialProducts={initialProducts} categoryImages={categoryImages}>
+            <CatalogProvider initialCategories={initialCategories} initialProducts={initialProducts} categoryImages={categoryImages} menuPlacement={menuPlacement} categoryNames={categoryNames}>
               <CartProvider>
                 <FavoritesProvider>
                   <CompareProvider>
@@ -70,6 +74,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </CartProvider>
             </CatalogProvider>
             <GlobalLoadingOverlay />
+            <Suspense fallback={null}>
+              <NavigationLoader />
+            </Suspense>
           </GlobalLoadingProvider>
         </ToastProvider>
       </body>

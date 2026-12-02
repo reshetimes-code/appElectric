@@ -6,6 +6,8 @@ import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
 import { getBundles, resolveBundleItems } from "@/lib/server/adminBundles";
 import { getAllProducts } from "@/lib/server/adminProducts";
 import { formatPrice } from "@/lib/utils";
+import { ListSearch } from "@/components/admin/ListSearch";
+import { searchText } from "@/lib/adminSearch";
 
 export default async function AdminBundlesPage() {
   const [bundles, allProducts] = await Promise.all([getBundles(), getAllProducts()]);
@@ -24,6 +26,8 @@ export default async function AdminBundlesPage() {
         </Button>
       </div>
 
+      <ListSearch placeholder="חיפוש סט — שם הסט, תיאור, מוצר בסט…" />
+
       {bundles.length === 0 ? (
         <div className="rounded-[var(--radius-card)] border border-dashed border-sand-300 p-8 text-center text-sm text-charcoal-500">
           <PackageOpen size={24} className="mx-auto mb-2 text-charcoal-300" />
@@ -34,7 +38,7 @@ export default async function AdminBundlesPage() {
           {bundles.map((bundle) => {
             const { items, total } = resolveBundleItems(bundle, productMap);
             return (
-              <div key={bundle.id} className="relative flex flex-wrap items-center gap-3 border-b border-sand-200 p-4 last:border-none hover:bg-sand-50">
+              <div key={bundle.id} data-search={searchText(bundle.nameHe, bundle.description, bundle.active ? "פעיל" : "לא פעיל", items.map((i) => i.product.nameHe).join(" "))} className="relative flex flex-wrap items-center gap-3 border-b border-sand-200 p-4 last:border-none hover:bg-sand-50">
                 <Link href={`/admin/bundles/${bundle.id}/edit`} className="absolute inset-0" aria-label={bundle.nameHe} />
                 <div className="pointer-events-none min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-charcoal-900">{bundle.nameHe}</p>

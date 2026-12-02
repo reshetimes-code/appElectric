@@ -96,7 +96,7 @@ function buildProduct(seed: ProductSeed): Product {
 
   const supplyText =
     seed.availabilityStatus === "personal-import"
-      ? "המוצר מגיע בייבוא אישי. צוות ה-VIP שלנו יחזור אליכם עם מועד אספקה משוער."
+      ? "המוצר מוזמן במיוחד עבורכם. צוות ה-VIP שלנו יחזור אליכם עם מועד אספקה משוער."
       : seed.availabilityStatus === "limited"
         ? "כמות מוגבלת במלאי — מומלץ ליצור קשר לפני הגעה לסניף."
         : undefined;
@@ -131,7 +131,7 @@ function buildProduct(seed: ProductSeed): Product {
     specGroups,
     featureIds: seed.featureIds ?? [],
     warrantyText: seed.premium ? "אחריות יצרן מלאה ל-3 שנים, כולל שירות בית." : "אחריות יצרן מלאה לשנתיים.",
-    importerText: seed.availabilityStatus === "personal-import" ? "מוצר המסופק במסגרת שירות הייבוא האישי של AppElectric." : undefined,
+    importerText: seed.availabilityStatus === "personal-import" ? "מוצר המסופק במסגרת שירות ההזמנה המיוחדת של AppElectric." : undefined,
     stockQuantity: seed.stockQuantity ?? (seed.availabilityStatus === "out-of-stock" ? 0 : 8),
     manageStock: true,
     availabilityStatus: seed.availabilityStatus,

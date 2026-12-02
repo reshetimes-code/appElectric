@@ -37,7 +37,7 @@ export function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-export type AdminRole = "admin" | "worker";
+export type AdminRole = "admin" | "editor" | "worker";
 
 // Token is `${expiresAt}.${role}.${hmac}` — the role is covered by the HMAC,
 // so a worker cookie can't be edited into an admin one.
@@ -53,7 +53,7 @@ export async function getSessionRole(token: string | undefined): Promise<AdminRo
   const parts = token.split(".");
   if (parts.length !== 3) return null;
   const [expiresAtStr, role, sig] = parts;
-  if (role !== "admin" && role !== "worker") return null;
+  if (role !== "admin" && role !== "editor" && role !== "worker") return null;
   const expiresAt = Number(expiresAtStr);
   if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) return null;
   const expected = await hmacHex(`${expiresAtStr}.${role}`);
@@ -79,6 +79,13 @@ const WORKER_PREFIXES = [
 
 export function workerCanAccess(pathname: string): boolean {
   return WORKER_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
+/** Areas only a super-admin may open: user management and settings. */
+const ADMIN_ONLY_PREFIXES = ["/admin/users", "/admin/settings", "/api/admin/users"];
+
+export function editorCanAccess(pathname: string): boolean {
+  return !ADMIN_ONLY_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 
 export const SESSION_MAX_AGE_SECONDS = SESSION_TTL_MS / 1000;

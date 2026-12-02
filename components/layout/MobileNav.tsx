@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronDown, X, MessageCircle } from "lucide-react";
 import { useCatalog } from "@/lib/context/CatalogContext";
+import { menuSections } from "@/components/layout/MegaMenu";
 import { cn } from "@/lib/utils";
 import { SECONDARY_NAV_LINKS } from "@/lib/nav";
 import { WHATSAPP_NUMBER } from "@/lib/siteConfig";
@@ -47,7 +48,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
 
         <nav className="flex-1 p-4">
           <ul className="flex flex-col gap-1">
-            {categories.map((cat) => (
+            {categories.filter((c) => !c.menuParentId || !categories.some((p) => p.id === c.menuParentId)).map((cat) => (
               <li key={cat.id} className="border-b border-sand-100 last:border-none">
                 <div className="flex items-center justify-between">
                   <Link href={`/category/${cat.slug}`} onClick={onClose} className="flex-1 py-3 text-[15px] font-medium text-charcoal-900">
@@ -63,19 +64,26 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
                   </button>
                 </div>
                 {expanded === cat.id && (
-                  <ul className="mb-3 grid grid-cols-2 gap-2 ps-1">
-                    {cat.subcategories.map((sub) => (
-                      <li key={sub.id}>
-                        <Link
-                          href={`/category/${cat.slug}?subcategory=${sub.slug}`}
-                          onClick={onClose}
-                          className="block rounded-lg bg-sand-100 px-3 py-2 text-sm text-charcoal-700"
-                        >
-                          {sub.nameHe}
-                        </Link>
-                      </li>
+                  <div className="mb-3 flex flex-col gap-3 ps-1">
+                    {menuSections(cat, categories.filter((c) => c.menuParentId === cat.id)).map((section) => (
+                      <div key={section.title}>
+                        {section.title && <p className="mb-1.5 text-xs font-semibold text-brand-700">{section.title}</p>}
+                        <ul className="grid grid-cols-2 gap-2">
+                          {section.links.map((link) => (
+                            <li key={link.href}>
+                              <Link
+                                href={link.href}
+                                onClick={onClose}
+                                className="block rounded-lg bg-sand-100 px-3 py-2 text-sm text-charcoal-700"
+                              >
+                                {link.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 )}
               </li>
             ))}

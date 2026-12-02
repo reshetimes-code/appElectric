@@ -94,6 +94,13 @@ export interface AdminProductInput {
   availabilityStatus: Product["availabilityStatus"];
   warrantyText?: string;
   screenSizeInch?: number;
+  specs?: { label: string; value: string }[];
+}
+
+function specGroupsFrom(specs: { label: string; value: string }[] | undefined, fallback: Product["specGroups"]): Product["specGroups"] {
+  if (!specs) return fallback;
+  const items = specs.map((s) => ({ label: s.label.trim(), value: s.value.trim() })).filter((s) => s.label && s.value);
+  return items.length ? [{ title: "מפרט טכני", items }] : [];
 }
 
 async function buildFromInput(
@@ -102,6 +109,7 @@ async function buildFromInput(
   input: AdminProductInput,
   createdAt: string,
   sku: string,
+  existingSpecGroups: Product["specGroups"] = [],
 ): Promise<Product> {
   const category = (await getAllCategories()).find((c) => c.id === input.categoryId);
   return {
@@ -123,7 +131,7 @@ async function buildFromInput(
     images: input.images,
     artKind: "fridge", // unused when images[] is populated — see ProductCard/Gallery fallback order
     dimensions: {},
-    specGroups: [],
+    specGroups: specGroupsFrom(input.specs, existingSpecGroups),
     featureIds: [],
     warrantyText: input.warrantyText || "אחריות יצרן לשנתיים.",
     screenSizeInch: input.screenSizeInch,
@@ -158,6 +166,7 @@ async function applyDetailOverride(product: Product, override: ProductDetailOver
     installmentsMonths: override.price >= 4000 ? 12 : override.price >= 1500 ? 6 : undefined,
     warrantyText: override.warrantyText || product.warrantyText,
     screenSizeInch: override.screenSizeInch,
+    specGroups: specGroupsFrom(override.specs, product.specGroups),
     stockQuantity: override.stockQuantity,
     availabilityStatus: override.availabilityStatus,
   };
@@ -185,6 +194,7 @@ export async function updateProductDetails(id: string, input: ProductDetailOverr
     { ...input, images: existing.images },
     existing.createdAt,
     existing.sku,
+    existing.specGroups,
   );
   await writeJson(
     FILE,
@@ -213,7 +223,7 @@ export async function updateAdminProduct(id: string, input: AdminProductInput): 
   const all = await getAdminProducts();
   const existing = all.find((p) => p.id === id);
   if (!existing) return undefined;
-  const updated = await buildFromInput(id, existing.slug, input, existing.createdAt, existing.sku);
+  const updated = await buildFromInput(id, existing.slug, input, existing.createdAt, existing.sku, existing.specGroups);
   await writeJson(
     FILE,
     all.map((p) => (p.id === id ? updated : p)),
@@ -244,13 +254,29 @@ export async function deleteAnyProduct(id: string): Promise<boolean> {
 }
 
 export async function listBrandsAndCategoriesForForm() {
-  const [brands, categories, screenSizes] = await Promise.all([getAllBrands(), getAllCategories(), getAllScreenSizes()]);
+  const [brands, categories, screenSizes, products] = await Promise.all([
+    getAllBrands(),
+    getAllCategories(),
+    getAllScreenSizes(),
+    getAllProducts(),
+  ]);
+  // A category offers the brands listed for it in the catalog structure plus any brand that
+  // already has products in it — so a TV never shows kitchen-appliance brands (and vice versa).
+  const usedBrands = new Map<string, Set<string>>();
+  for (const p of products) {
+    if (!usedBrands.has(p.categoryId)) usedBrands.set(p.categoryId, new Set());
+    usedBrands.get(p.categoryId)!.add(p.brandId);
+  }
   return {
     brands: brands.map((b) => ({ id: b.id, nameHe: b.nameHe })),
     categories: categories.map((c) => ({
       id: c.id,
       nameHe: c.nameHe,
+      menuParentId: c.menuParentId,
       subcategories: c.subcategories.map((s) => ({ id: s.id, nameHe: s.nameHe })),
+      brandIds: [
+        ...new Set([...(c.brandGroups ?? []).flatMap((g) => g.brands.map((b) => b.slug)), ...(usedBrands.get(c.id) ?? [])]),
+      ],
     })),
     screenSizes,
   };

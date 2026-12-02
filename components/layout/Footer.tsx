@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { FOOTER_LINK_GROUPS } from "@/lib/nav";
-import { LEGAL_PHONE, LEGAL_ADDRESS } from "@/lib/siteConfig";
+import { LEGAL_PHONE, LEGAL_ADDRESS, SOCIAL_FACEBOOK_URL, SOCIAL_INSTAGRAM_URL, SOCIAL_MAPS_URL } from "@/lib/siteConfig";
 import { LogoLetterhead } from "@/components/ui/LogoLetterhead";
 import { Phone, Mail, MapPin } from "lucide-react";
 
@@ -29,19 +29,11 @@ export function Footer() {
     <footer className="mt-20 bg-charcoal-950 text-charcoal-200">
       <Container className="grid grid-cols-2 gap-10 py-14 sm:grid-cols-3 lg:grid-cols-6">
         <div className="col-span-2 lg:col-span-2">
-          <Image src="/logo.png" alt="AppElectric" width={140} height={32} className="h-8 w-auto" />
+          <Image src="/logo-light.png" alt="AppElectric" width={150} height={50} className="h-12 w-auto" />
           <LogoLetterhead className="mt-2 text-charcoal-400" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-charcoal-400">
-            מכשירי חשמל ומטבח פרימיום, ייבוא אישי ושירות VIP אישי — מהייעוץ הראשוני ועד ההתקנה בבית.
+            מכשירי חשמל ומטבח פרימיום ושירות VIP אישי — מהייעוץ הראשוני ועד ההתקנה בבית.
           </p>
-          <div className="mt-5 flex items-center gap-3">
-            <a href="#" aria-label="עמוד האינסטגרם שלנו" className="rounded-full border border-white/15 p-2 hover:border-white/40">
-              <InstagramGlyph />
-            </a>
-            <a href="#" aria-label="עמוד הפייסבוק שלנו" className="rounded-full border border-white/15 p-2 hover:border-white/40">
-              <FacebookGlyph />
-            </a>
-          </div>
           <div className="mt-6 flex flex-col gap-2 text-sm text-charcoal-400">
             <a href={`tel:${LEGAL_PHONE}`} className="flex items-center gap-2 hover:text-white">
               <Phone size={14} /> {LEGAL_PHONE}
@@ -74,7 +66,19 @@ export function Footer() {
       <div className="border-t border-white/10">
         <Container className="flex flex-col items-center justify-between gap-3 py-5 text-xs text-charcoal-500 sm:flex-row">
           <p>© {new Date().getFullYear()} AppElectric. כל הזכויות שמורות. אתר הדגמה — תוכן ומחירים לצורכי הדגמה בלבד.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <span className="flex items-center gap-2 text-charcoal-300">
+              <span>בקרו אותנו ברשתות:</span>
+              <a href={SOCIAL_FACEBOOK_URL} target="_blank" rel="noopener noreferrer" aria-label="הפייסבוק שלנו" className="rounded-full border border-white/15 p-2 hover:border-white/40 hover:text-white">
+                <FacebookGlyph />
+              </a>
+              <a href={SOCIAL_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="האינסטגרם שלנו" className="rounded-full border border-white/15 p-2 hover:border-white/40 hover:text-white">
+                <InstagramGlyph />
+              </a>
+              <a href={SOCIAL_MAPS_URL} target="_blank" rel="noopener noreferrer" aria-label="המיקום שלנו במפות" className="rounded-full border border-white/15 p-2 hover:border-white/40 hover:text-white">
+                <MapPin size={16} />
+              </a>
+            </span>
             <Link href="/accessibility" className="hover:text-white">הצהרת נגישות</Link>
             <Link href="/privacy" className="hover:text-white">פרטיות</Link>
             <Link href="/terms" className="hover:text-white">תקנון</Link>

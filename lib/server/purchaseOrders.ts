@@ -42,6 +42,8 @@ export interface PurchaseOrderInput {
   items: PurchaseOrderItem[];
   deliveryAddress: string;
   notes?: string;
+  customerName?: string;
+  customerPhone?: string;
 }
 
 let poCounter = 1000;
@@ -82,6 +84,20 @@ export async function updatePurchaseOrderStatus(
     all.map((po) => (po.id === id ? updated : po)),
   );
   return normalize(updated);
+}
+
+export async function confirmPurchaseOrder(id: string): Promise<{ po: PurchaseOrder; first: boolean } | undefined> {
+  const all = await readJson<StoredPurchaseOrder[]>(FILE, []);
+  const existing = all.find((po) => po.id === id);
+  if (!existing) return undefined;
+  if (existing.confirmedAt) return { po: normalize(existing), first: false };
+  const now = new Date().toISOString();
+  const updated: StoredPurchaseOrder = { ...existing, status: "confirmed", confirmedAt: now, updatedAt: now };
+  await writeJson(
+    FILE,
+    all.map((po) => (po.id === id ? updated : po)),
+  );
+  return { po: normalize(updated), first: true };
 }
 
 export async function deletePurchaseOrder(id: string): Promise<boolean> {

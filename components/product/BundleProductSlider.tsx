@@ -41,7 +41,7 @@ export function BundleProductSlider({ items }: { items: SliderItem[] }) {
           >
             <div className="relative aspect-square bg-sand-100">
               {it.image ? (
-                <Image src={it.image} alt={it.nameHe} fill sizes="288px" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                <Image src={it.image} alt={it.nameHe} fill sizes="288px" className="object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]" />
               ) : (
                 <ApplianceArt kind={it.artKind} className="h-full w-full" />
               )}

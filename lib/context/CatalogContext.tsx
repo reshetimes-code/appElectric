@@ -33,12 +33,18 @@ export function CatalogProvider({
   initialProducts = [],
   initialCategories = [],
   categoryImages = {},
+  menuPlacement = {},
+  categoryNames = {},
 }: {
   children: ReactNode;
   initialProducts?: Product[];
   initialCategories?: Category[];
   /** Admin-chosen category images (site-content store), keyed by category id. */
   categoryImages?: Record<string, string>;
+  /** Admin-chosen nesting in the nav: categoryId -> parent categoryId. */
+  menuPlacement?: Record<string, string>;
+  /** Admin-chosen category names: categoryId -> name. */
+  categoryNames?: Record<string, string>;
 }) {
   const [adminProducts, setAdminProducts] = useState<Product[]>(initialProducts);
   const [adminCategories, setAdminCategories] = useState<Category[]>(initialCategories);
@@ -65,9 +71,11 @@ export function CatalogProvider({
   }, []);
 
   const allProducts = [...staticProducts, ...adminProducts];
-  const categories = [...staticCategories, ...adminCategories].map((c) =>
-    categoryImages[c.id] ? { ...c, image: categoryImages[c.id] } : c,
-  );
+  const categories = [...staticCategories, ...adminCategories].map((c) => {
+    const named = categoryNames[c.id] ? { ...c, nameHe: categoryNames[c.id] } : c;
+    const withImage = categoryImages[c.id] ? { ...named, image: categoryImages[c.id] } : named;
+    return menuPlacement[c.id] ? { ...withImage, menuParentId: menuPlacement[c.id] } : withImage;
+  });
 
   const value: CatalogContextValue = {
     allProducts,

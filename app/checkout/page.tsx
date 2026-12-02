@@ -24,7 +24,7 @@ interface FormState {
   terms: boolean;
 }
 
-const INITIAL: FormState = { name: "", phone: "", email: "", address: "", city: "", delivery: "standard", notes: "", terms: false };
+const INITIAL: FormState = { name: "", phone: "", email: "", address: "", city: "", delivery: "scheduled", notes: "", terms: false };
 
 export default function CheckoutPage() {
   const cart = useCart();
@@ -142,10 +142,10 @@ export default function CheckoutPage() {
           <section className="rounded-[var(--radius-card)] border border-sand-300 p-5">
             <h2 className="mb-4 font-heading text-lg font-semibold text-charcoal-900">אפשרות משלוח</h2>
             <div className="flex flex-col gap-2">
-              {(["standard", "scheduled"] as const).map((opt) => (
+              {(["scheduled"] as const).map((opt) => (
                 <label key={opt} className="flex cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border border-sand-300 p-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
                   <input type="radio" name="delivery" checked={form.delivery === opt} onChange={() => setForm((f) => ({ ...f, delivery: opt }))} />
-                  {opt === "standard" ? "משלוח סטנדרטי (3–7 ימי עסקים)" : "משלוח מתואם — נחזור אליכם לתיאום מועד"}
+                  משלוח מתואם — נחזור אליכם לתיאום מועד
                 </label>
               ))}
             </div>

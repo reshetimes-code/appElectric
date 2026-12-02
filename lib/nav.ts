@@ -1,12 +1,9 @@
 export const SECONDARY_NAV_LINKS = [
   { href: "/bundles", label: "סט פרמיום" },
-  { href: "/personal-import", label: "ייבוא אישי" },
+  { href: "/projects", label: "הפרויקטים שלנו" },
   { href: "/vip", label: "שירותי VIP" },
-  { href: "/catalogs", label: "קטלוגים" },
-  { href: "/tools/niche-finder", label: "מציאת מידה לנישה" },
   { href: "/tools/energy-calculator", label: "מחשבון חיסכון באנרגיה" },
   { href: "/compare", label: "השוואת מוצרים" },
-  { href: "/trade-in", label: "טרייד-אין" },
 ];
 
 export const FOOTER_LINK_GROUPS = [
@@ -15,16 +12,12 @@ export const FOOTER_LINK_GROUPS = [
     links: [
       { href: "/shop", label: "כל המוצרים" },
       { href: "/bundles", label: "סט פרמיום" },
-      { href: "/personal-import", label: "ייבוא אישי" },
-      { href: "/trade-in", label: "טרייד-אין" },
-      { href: "/catalogs", label: "קטלוגים" },
     ],
   },
   {
     title: "כלים",
     links: [
       { href: "/compare", label: "השוואת מוצרים" },
-      { href: "/tools/niche-finder", label: "מציאת מידה לנישה" },
       { href: "/tools/energy-calculator", label: "מחשבון חיסכון באנרגיה" },
       { href: "/favorites", label: "מועדפים" },
     ],
@@ -42,6 +35,7 @@ export const FOOTER_LINK_GROUPS = [
     title: "החברה",
     links: [
       { href: "/about", label: "אודות" },
+      { href: "/projects", label: "הפרויקטים שלנו" },
       { href: "/vip", label: "שירותי VIP" },
       { href: "/terms", label: "תקנון" },
       { href: "/privacy", label: "פרטיות" },

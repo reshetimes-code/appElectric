@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSessionToken, timingSafeEqual, SESSION_MAX_AGE_SECONDS } from "@/lib/adminSession";
+import { verifyUser } from "@/lib/server/adminUsers";
 import { checkRateLimit, getClientIp } from "@/lib/server/rateLimit";
 
 const ADMIN_COOKIE = "appelectric_admin";
@@ -21,10 +22,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "יותר מדי ניסיונות התחברות — נסו שוב בעוד כמה דקות" }, { status: 429 });
   }
 
-  const { password } = await request.json();
-  const role = typeof password !== "string" ? null : matches(password, ADMIN_PASSWORD) ? "admin" : matches(password, WORKER_PASSWORD) ? "worker" : null;
+  const { password, username } = await request.json();
+  let role: "admin" | "editor" | "worker" | null = null;
+  if (typeof password === "string") {
+    if (typeof username === "string" && username.trim()) role = await verifyUser(username, password);
+    // Owner/worker shared passwords always work, even if a browser autofilled the username field.
+    if (!role) role = matches(password, ADMIN_PASSWORD) ? "admin" : matches(password, WORKER_PASSWORD) ? "worker" : null;
+  }
   if (!role) {
-    return NextResponse.json({ error: "סיסמה שגויה" }, { status: 401 });
+    return NextResponse.json({ error: "שם משתמש או סיסמה שגויים" }, { status: 401 });
   }
 
   const res = NextResponse.json({ ok: true });

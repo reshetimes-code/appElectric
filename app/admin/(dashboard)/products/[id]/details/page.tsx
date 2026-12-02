@@ -17,7 +17,7 @@ export default async function ProductDetailsPage({ params }: { params: Promise<{
       <div>
         <h1 className="font-heading text-2xl font-semibold text-charcoal-900">פרטי מוצר — {product.nameHe}</h1>
         <p className="mt-1 text-sm text-charcoal-500">
-          עריכת הפרטים הקיימים של המוצר. התמונות נשארות כמו שהן — לעריכתן יש עמוד &quot;תמונות&quot; נפרד.
+          עריכת הפרטים הקיימים של המוצר. אפשר גם להעלות או להחליף תמונות ישירות בעמוד הזה.
         </p>
       </div>
       <ProductForm brands={brands} categories={categories} screenSizes={screenSizes} initial={product} initialCost={initialCost} productId={id} mode="details" />

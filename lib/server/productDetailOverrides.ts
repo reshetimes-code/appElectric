@@ -21,6 +21,8 @@ export interface ProductDetailOverride {
   availabilityStatus: Product["availabilityStatus"];
   warrantyText?: string;
   screenSizeInch?: number;
+  /** Flat technical-spec rows entered by the admin; when present they replace the product's spec groups. */
+  specs?: { label: string; value: string }[];
 }
 
 /** Per-product detail overrides, keyed by product id — used for the 68 seed

@@ -33,17 +33,33 @@ export default async function PurchaseOrderDetailPage({ params }: { params: Prom
           <div className="sm:col-span-2">
             <dt className="mb-2 text-xs text-charcoal-400">מוצרים</dt>
             <dd>
-              <div className="overflow-hidden rounded-[var(--radius-control)] border border-sand-200">
-                {po.items.map((item, i) => (
-                  <div key={i} className="flex items-center justify-between gap-3 border-b border-sand-200 p-3 text-sm last:border-none">
-                    <span className="font-medium text-charcoal-900">{item.productName}</span>
-                    <span className="shrink-0 text-charcoal-500">{item.quantity} × {formatPrice(item.costPrice)}</span>
-                  </div>
-                ))}
-                <div className="flex items-center justify-between gap-3 bg-sand-50 p-3 text-sm font-semibold text-charcoal-900">
-                  <span>סה&quot;כ</span>
-                  <span>{formatPrice(total)}</span>
-                </div>
+              <div className="overflow-x-auto rounded-[var(--radius-control)] border border-sand-200">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-sand-200 bg-sand-50 text-xs text-charcoal-500">
+                      <th className="p-3 text-start font-medium">מוצר</th>
+                      <th className="p-3 text-start font-medium">כמות</th>
+                      <th className="p-3 text-start font-medium">מחיר ליחידה</th>
+                      <th className="p-3 text-start font-medium">סה&quot;כ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {po.items.map((item, i) => (
+                      <tr key={i} className="border-b border-sand-200 last:border-none">
+                        <td className="p-3 font-medium text-charcoal-900">{item.productName}</td>
+                        <td className="p-3 text-charcoal-700">{item.quantity}</td>
+                        <td className="p-3 text-charcoal-700">{formatPrice(item.costPrice)}</td>
+                        <td className="p-3 text-charcoal-700">{formatPrice(item.costPrice * item.quantity)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="bg-sand-50 font-semibold text-charcoal-900">
+                      <td colSpan={3} className="p-3">סה&quot;כ להזמנה</td>
+                      <td className="p-3">{formatPrice(total)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
               </div>
             </dd>
           </div>
@@ -51,6 +67,18 @@ export default async function PurchaseOrderDetailPage({ params }: { params: Prom
             <dt className="text-xs text-charcoal-400">כתובת להספקה</dt>
             <dd className="text-sm text-charcoal-900">{po.deliveryAddress}</dd>
           </div>
+          {(po.customerName || po.customerPhone) && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-charcoal-400">לקוח לתיאום הספקה</dt>
+              <dd className="text-sm text-charcoal-900">{[po.customerName, po.customerPhone].filter(Boolean).join(" — ")}</dd>
+            </div>
+          )}
+          {po.confirmedAt && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-charcoal-400">אישור הספק</dt>
+              <dd className="text-sm text-green-700">הספק אישר קבלה ב-{new Date(po.confirmedAt).toLocaleString("he-IL")}</dd>
+            </div>
+          )}
           {po.notes && (
             <div className="sm:col-span-2">
               <dt className="text-xs text-charcoal-400">הערות</dt>

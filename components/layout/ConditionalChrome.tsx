@@ -18,7 +18,7 @@ import { AccessibilityWidget } from "@/components/layout/AccessibilityWidget";
  */
 export function ConditionalChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isBareShell = pathname?.startsWith("/admin") || pathname?.startsWith("/po/");
+  const isBareShell = pathname?.startsWith("/admin") || pathname?.startsWith("/po/") || pathname?.startsWith("/delivery/");
 
   if (isBareShell) return <>{children}</>;
 

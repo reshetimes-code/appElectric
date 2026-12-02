@@ -203,3 +203,18 @@ html.a11y-pause-animations *::after {
 .hero-rise-1 {
   animation: hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
+/* Brand strip: logos flow right-to-left; the track holds two copies so the loop is seamless. */
+@keyframes brand-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.brand-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: brand-marquee 45s linear infinite;
+}
+.brand-marquee:hover .brand-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-marquee-track { animation: none; }
+}

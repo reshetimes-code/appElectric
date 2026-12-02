@@ -19,7 +19,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: "AppElectric",
     url: "https://appelectric.example",
-    description: "חנות פרימיום למכשירי חשמל ומטבח יוקרתיים, ייבוא אישי ושירות VIP.",
+    description: "חנות פרימיום למכשירי חשמל ומטבח יוקרתיים ושירות VIP.",
   };
 }
 

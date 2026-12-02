@@ -179,7 +179,6 @@ export function FilterControls({
 
       <FilterGroup title="נוסף">
         <CheckRow checked={!!filters.premium} onChange={() => setParam("premium", !filters.premium)} label="קולקציית פרימיום / יוקרה" />
-        <CheckRow checked={!!filters.personalImport} onChange={() => setParam("personalImport", !filters.personalImport)} label="ייבוא אישי" />
         <CheckRow checked={!!filters.deals} onChange={() => setParam("deals", !filters.deals)} label="במבצע" />
       </FilterGroup>
     </div>

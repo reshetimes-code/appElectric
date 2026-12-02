@@ -95,7 +95,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <p className="mt-1 text-sm text-charcoal-500">דגם {product.model}</p>
             </div>
 
-            <p className="leading-relaxed text-charcoal-600">{product.shortDescriptionHe}</p>
+            <p className="whitespace-pre-line leading-relaxed text-charcoal-600">{product.shortDescriptionHe}</p>
 
             <div className="flex flex-wrap items-center gap-3">
               {product.availabilityStatus !== "call-me-back" && <AvailabilityBadge status={product.availabilityStatus} />}
@@ -130,12 +130,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="flex flex-col gap-10">
             <div>
               <h2 className="mb-3 font-heading text-xl font-semibold text-charcoal-900">אודות המוצר</h2>
-              <p className="leading-relaxed text-charcoal-600">{product.descriptionHe}</p>
+              <p className="whitespace-pre-line leading-relaxed text-charcoal-600">{product.descriptionHe}</p>
             </div>
-            <div>
-              <h2 className="mb-3 font-heading text-xl font-semibold text-charcoal-900">מפרט טכני</h2>
-              <SpecTable groups={product.specGroups} />
-            </div>
+            {product.specGroups.length > 0 && (
+              <div>
+                <h2 className="mb-3 font-heading text-xl font-semibold text-charcoal-900">מפרט טכני</h2>
+                <SpecTable groups={product.specGroups} />
+              </div>
+            )}
             <CompleteTheLook products={related} />
             <ReviewsSection reviews={product.reviews} />
           </div>

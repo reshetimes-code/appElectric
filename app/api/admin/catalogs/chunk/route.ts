@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Storage } from "@google-cloud/storage";
-import { CATALOG_BUCKET, CATALOG_CHUNK_BYTES, CATALOG_MAX_CHUNKS, isValidUploadId } from "@/lib/server/catalogUpload";
+import { CATALOG_BUCKET, CATALOG_CHUNK_BYTES, CATALOG_FILE_TYPES, CATALOG_MAX_CHUNKS, isValidUploadId, matchesFileSignature } from "@/lib/server/catalogUpload";
 
 // One slice of a large catalog PDF. Cloud Run rejects request bodies over ~32MB
 // (and the middleware buffers only ~10MB), so the browser sends the file in small
@@ -20,8 +20,10 @@ export async function POST(request: Request) {
   if (buffer.length === 0 || buffer.length > CATALOG_CHUNK_BYTES * 2) {
     return NextResponse.json({ error: "חלק קובץ לא תקין" }, { status: 400 });
   }
-  if (index === 0 && buffer.subarray(0, 5).toString("latin1") !== "%PDF-") {
-    return NextResponse.json({ error: "הקובץ אינו PDF תקין" }, { status: 400 });
+  const ext = url.searchParams.get("ext") ?? "pdf";
+  if (!(ext in CATALOG_FILE_TYPES)) return NextResponse.json({ error: "סוג קובץ לא נתמך" }, { status: 400 });
+  if (index === 0 && !matchesFileSignature(ext, buffer)) {
+    return NextResponse.json({ error: "הקובץ אינו תקין או שאינו מהסוג שנבחר" }, { status: 400 });
   }
 
   try {

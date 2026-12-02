@@ -6,6 +6,8 @@ import { BundleCover } from "@/components/product/BundleCover";
 import { getActiveBundles, resolveBundleItems } from "@/lib/server/adminBundles";
 import { getAllProducts } from "@/lib/server/adminProducts";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "סטי פרימיום",
   description: "שילובי מוצרים שנבחרו עבורכם — סטים במחיר משתלם, כל אחד עם המוצרים והמחירים שנקבעו לו.",

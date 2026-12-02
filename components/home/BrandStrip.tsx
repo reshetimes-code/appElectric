@@ -11,19 +11,28 @@ export async function BrandStrip() {
 
   return (
     <section className="border-y border-sand-300 bg-white py-8">
-      <Container>
-        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
-          {shownBrands.map((b) => (
-            <Link
-              key={b.id}
-              href={`/brand/${b.slug}`}
-              className="opacity-90 transition-opacity hover:opacity-100"
-              aria-label={b.nameHe}
-            >
-              <BrandLogo brand={b} />
-            </Link>
+      {/* dir=ltr + translateX(0 → -50%) makes the logos travel right → left. */}
+      <div dir="ltr" className="brand-marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+        <div className="brand-marquee-track">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center gap-14 pe-14">
+              {shownBrands.map((b) => (
+                <li key={b.id} className="shrink-0">
+                  <Link
+                    href={`/brand/${b.slug}`}
+                    tabIndex={copy === 1 ? -1 : undefined}
+                    className="opacity-90 transition-opacity hover:opacity-100"
+                    aria-label={b.nameHe}
+                  >
+                    <BrandLogo brand={b} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           ))}
         </div>
+      </div>
+      <Container>
         <p className="mt-5 text-xs text-charcoal-400">
           המותגים המוצגים הינם לצורכי הדגמה בלבד ואינם מהווים אישור להסכם הפצה רשמי עם היבואן.
         </p>

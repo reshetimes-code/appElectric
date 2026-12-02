@@ -60,7 +60,7 @@ export default function CartPage() {
               <div key={line.id} className="flex gap-4 rounded-[var(--radius-card)] border border-sand-300 p-4">
                 <Link href={`/product/${product.slug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg">
                   {product.images[0] ? (
-                    <Image src={product.images[0]} alt={product.nameHe} fill className="object-cover" />
+                    <Image src={product.images[0]} alt={product.nameHe} fill className="object-contain p-1" />
                   ) : (
                     <ApplianceArt kind={product.artKind} className="h-full w-full" />
                   )}

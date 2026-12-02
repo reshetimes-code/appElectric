@@ -32,7 +32,7 @@ export default async function NewPurchaseOrderPage({
   const orderOptions: OrderOption[] = orders.flatMap((order) => {
     const address = `${order.customer.address}, ${order.customer.city}`;
     return order.lines.map((line) => {
-      const name = productMap.get(line.productId)?.nameHe ?? "מוצר לא ידוע";
+      const name = line.customName ?? productMap.get(line.productId)?.nameHe ?? "מוצר לא ידוע";
       return {
         value: `${order.id}:${line.id}`,
         label: `${order.orderNumber} — ${order.customer.name} — ${name} × ${line.quantity}`,
@@ -55,7 +55,10 @@ export default async function NewPurchaseOrderPage({
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="font-heading text-2xl font-semibold text-charcoal-900">הזמנת רכש חדשה</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-heading text-2xl font-semibold text-charcoal-900">הזמנת רכש חדשה</h1>
+        <Button href="/admin/purchase-orders/bulk" variant="secondary" size="sm">רכש מרוכז למלאי — כמה מוצרים וכמה ספקים בבת אחת</Button>
+      </div>
       <PurchaseOrderForm
         suppliers={suppliers}
         orderOptions={orderOptions}
