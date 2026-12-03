@@ -43,6 +43,14 @@ export async function signDeliveryNote(id: string, name: string, image: string):
   return patchNote(id, { signature: { name, image, signedAt: new Date().toISOString() }, seenByAdmin: false });
 }
 
+/** A signed note is what the customer agreed to, so it can no longer be changed. */
+export async function updateDeliveryNote(id: string, input: DeliveryNoteInput): Promise<DeliveryNote | "signed" | undefined> {
+  const note = await getDeliveryNoteById(id);
+  if (!note) return undefined;
+  if (note.signature) return "signed";
+  return patchNote(id, input);
+}
+
 export async function markDeliveryNoteSeen(id: string): Promise<void> {
   await patchNote(id, { seenByAdmin: true });
 }

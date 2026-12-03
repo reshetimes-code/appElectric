@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Plus, X } from "lucide-react";
+import { Send, Plus, X, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { useDelayedPending } from "@/lib/hooks/useDelayedPending";
 import { showError } from "@/lib/alert";
 import { formatPrice } from "@/lib/utils";
 import { useGlobalLoading } from "@/lib/context/GlobalLoadingContext";
-import type { Supplier } from "@/lib/types";
+import type { PurchaseOrder, Supplier } from "@/lib/types";
 
 export interface OrderOption {
   value: string;
@@ -38,6 +38,7 @@ export function PurchaseOrderForm({
   initialItems,
   initialDeliveryAddress = "",
   initialNotes = "",
+  po,
 }: {
   suppliers: Supplier[];
   orderOptions?: OrderOption[];
@@ -45,12 +46,21 @@ export function PurchaseOrderForm({
   initialItems?: { productName: string; quantity: number }[];
   initialDeliveryAddress?: string;
   initialNotes?: string;
+  /** When given, the form edits this order instead of creating a new one. */
+  po?: PurchaseOrder;
 }) {
   const router = useRouter();
   const { withLoading } = useGlobalLoading();
-  const [supplierId, setSupplierId] = useState(suppliers[0]?.id ?? "");
+  const [supplierId, setSupplierId] = useState(() => {
+    if (!po) return suppliers[0]?.id ?? "";
+    // A deleted supplier is never silently replaced by another one.
+    return suppliers.some((s) => s.id === po.supplierId) ? po.supplierId : "";
+  });
   const [addFromOrder, setAddFromOrder] = useState("");
   const [items, setItems] = useState<ItemRow[]>(() => {
+    if (po) {
+      return po.items.map((it) => ({ key: crypto.randomUUID(), productName: it.productName, costPrice: String(it.costPrice || ""), quantity: String(it.quantity) }));
+    }
     if (initialItems?.length) {
       return initialItems.map((it) => ({ key: crypto.randomUUID(), productName: it.productName, costPrice: "", quantity: String(it.quantity) }));
     }
@@ -59,8 +69,8 @@ export function PurchaseOrderForm({
     }
     return [emptyRow()];
   });
-  const [deliveryAddress, setDeliveryAddress] = useState(initialDeliveryAddress);
-  const [notes, setNotes] = useState(initialNotes);
+  const [deliveryAddress, setDeliveryAddress] = useState(po?.deliveryAddress ?? initialDeliveryAddress);
+  const [notes, setNotes] = useState(po?.notes ?? initialNotes);
   const [saving, setSaving] = useState(false);
   const showSpinner = useDelayedPending(saving, 500);
 
@@ -106,8 +116,8 @@ export function PurchaseOrderForm({
     }
     setSaving(true);
     const res = await withLoading(() =>
-      fetch("/api/admin/purchase-orders", {
-        method: "POST",
+      fetch(po ? `/api/admin/purchase-orders/${po.id}` : "/api/admin/purchase-orders", {
+        method: po ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           supplierId: supplier.id,
@@ -128,9 +138,10 @@ export function PurchaseOrderForm({
     if (res.ok) {
       const data = await res.json();
       router.push(`/admin/purchase-orders/${data.purchaseOrder.id}`);
+      router.refresh();
     } else {
       const data = await res.json().catch(() => ({}));
-      showError(data.error || "יצירת ההזמנה נכשלה");
+      showError(data.error || (po ? "שמירת ההזמנה נכשלה" : "יצירת ההזמנה נכשלה"));
     }
   }
 
@@ -157,6 +168,7 @@ export function PurchaseOrderForm({
       <div>
         <label className="mb-1 block text-sm text-charcoal-600">ספק *</label>
         <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm">
+          {po && !supplierId && <option value="">בחרו ספק...</option>}
           {suppliers.map((s) => (
             <option key={s.id} value={s.id}>{s.name} — {s.email}</option>
           ))}
@@ -235,8 +247,8 @@ export function PurchaseOrderForm({
       </div>
 
       <Button type="submit" size="lg" disabled={saving} className="self-start">
-        {showSpinner ? <Spinner size={17} /> : <Send size={17} />}
-        {saving ? "יוצר..." : "יצירת הזמנת רכש"}
+        {showSpinner ? <Spinner size={17} /> : po ? <Save size={17} /> : <Send size={17} />}
+        {po ? (saving ? "שומר..." : "שמירת שינויים") : saving ? "יוצר..." : "יצירת הזמנת רכש"}
       </Button>
     </form>
   );

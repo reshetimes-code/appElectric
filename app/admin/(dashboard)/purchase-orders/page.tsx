@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, ClipboardList, Layers } from "lucide-react";
+import { Plus, ClipboardList, Layers, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
@@ -72,6 +72,9 @@ export default async function AdminPurchaseOrdersPage() {
                 <div className="pointer-events-none">
                   <Badge tone={STATUS_TONE[po.status]}>{STATUS_LABEL[po.status]}</Badge>
                 </div>
+                <Link href={`/admin/purchase-orders/${po.id}/edit`} aria-label={`עריכת ${po.poNumber}`} title="עריכה" className="relative z-10 shrink-0 rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100 hover:text-charcoal-900">
+                  <Pencil size={15} />
+                </Link>
                 <DeleteEntityButton
                   endpoint={`/api/admin/purchase-orders/${po.id}`}
                   confirmMessage={`למחוק את הזמנת רכש ${po.poNumber}?`}

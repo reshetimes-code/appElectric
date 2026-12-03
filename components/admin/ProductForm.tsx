@@ -137,7 +137,7 @@ export function ProductForm({
       return;
     }
     const { brand } = await res.json();
-    setBrandList((prev) => [...prev, brand]);
+    setBrandList((prev) => (prev.some((b) => b.id === brand.id) ? prev : [...prev, brand]));
     setCreatedBrandIds((prev) => [...prev, brand.id]);
     setBrandId(brand.id);
     setNewBrandName("");
@@ -165,7 +165,9 @@ export function ProductForm({
     }
     const { subcategory } = await res.json();
     setCategoryList((prev) =>
-      prev.map((c) => (c.id === categoryId ? { ...c, subcategories: [...c.subcategories, subcategory] } : c)),
+      prev.map((c) =>
+        c.id === categoryId && !c.subcategories.some((s) => s.id === subcategory.id) ? { ...c, subcategories: [...c.subcategories, subcategory] } : c,
+      ),
     );
     setSubcategoryId(subcategory.id);
     setNewSubcategoryName("");

@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Plus, X } from "lucide-react";
+import { Send, Plus, X, Save } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { useDelayedPending } from "@/lib/hooks/useDelayedPending";
 import { showError } from "@/lib/alert";
 import { formatPrice } from "@/lib/utils";
 import { useGlobalLoading } from "@/lib/context/GlobalLoadingContext";
+import type { DeliveryNote } from "@/lib/types";
 
 interface ItemRow {
   key: string;
@@ -23,20 +24,22 @@ function emptyRow(): ItemRow {
 
 const inputClass = "h-11 w-full rounded-[var(--radius-control)] border border-sand-300 px-3 text-sm";
 
-/** The quote form; with kind="delivery" the same fields create a delivery note. */
-export function QuoteForm({ productNames, kind = "quote" }: { productNames: string[]; kind?: "quote" | "delivery" }) {
+/** The quote form; with kind="delivery" the same fields create a delivery note, or edit the given one. */
+export function QuoteForm({ productNames, kind = "quote", note }: { productNames: string[]; kind?: "quote" | "delivery"; note?: DeliveryNote }) {
   const delivery = kind === "delivery";
   const router = useRouter();
   const { withLoading } = useGlobalLoading();
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [customerEmail, setCustomerEmail] = useState("");
-  const [customerAddress, setCustomerAddress] = useState("");
-  const [customerCity, setCustomerCity] = useState("");
-  const [items, setItems] = useState<ItemRow[]>([emptyRow()]);
-  const [discount, setDiscount] = useState("");
-  const [validUntil, setValidUntil] = useState("");
-  const [notes, setNotes] = useState("");
+  const [customerName, setCustomerName] = useState(note?.customerName ?? "");
+  const [customerPhone, setCustomerPhone] = useState(note?.customerPhone ?? "");
+  const [customerEmail, setCustomerEmail] = useState(note?.customerEmail ?? "");
+  const [customerAddress, setCustomerAddress] = useState(note?.customerAddress ?? "");
+  const [customerCity, setCustomerCity] = useState(note?.customerCity ?? "");
+  const [items, setItems] = useState<ItemRow[]>(() =>
+    note ? note.items.map((i) => ({ key: crypto.randomUUID(), productName: i.productName, price: String(i.price || ""), quantity: String(i.quantity) })) : [emptyRow()],
+  );
+  const [discount, setDiscount] = useState(String(note?.discount ?? ""));
+  const [validUntil, setValidUntil] = useState(note?.deliveryDate ?? "");
+  const [notes, setNotes] = useState(note?.notes ?? "");
   const [saving, setSaving] = useState(false);
   const showSpinner = useDelayedPending(saving, 500);
 
@@ -56,8 +59,8 @@ export function QuoteForm({ productNames, kind = "quote" }: { productNames: stri
     }
     setSaving(true);
     const res = await withLoading(() =>
-      fetch(delivery ? "/api/admin/delivery-notes" : "/api/admin/quotes", {
-        method: "POST",
+      fetch(note ? `/api/admin/delivery-notes/${note.id}` : delivery ? "/api/admin/delivery-notes" : "/api/admin/quotes", {
+        method: note ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName,
@@ -76,9 +79,10 @@ export function QuoteForm({ productNames, kind = "quote" }: { productNames: stri
     if (res.ok) {
       const data = await res.json();
       router.push(delivery ? `/admin/delivery-notes/${data.note.id}` : `/admin/quotes/${data.quote.id}`);
+      router.refresh();
     } else {
       const data = await res.json().catch(() => ({}));
-      showError(data.error || (delivery ? "יצירת תעודת המשלוח נכשלה" : "יצירת הצעת המחיר נכשלה"));
+      showError(data.error || (note ? "שמירת התעודה נכשלה" : delivery ? "יצירת תעודת המשלוח נכשלה" : "יצירת הצעת המחיר נכשלה"));
     }
   }
 
@@ -174,8 +178,8 @@ export function QuoteForm({ productNames, kind = "quote" }: { productNames: stri
       </p>
 
       <Button type="submit" size="lg" disabled={saving} className="self-start">
-        {showSpinner ? <Spinner size={17} /> : <Send size={17} />}
-        {saving ? "יוצר..." : delivery ? "יצירת תעודת משלוח" : "יצירת הצעת מחיר"}
+        {showSpinner ? <Spinner size={17} /> : note ? <Save size={17} /> : <Send size={17} />}
+        {note ? (saving ? "שומר..." : "שמירת שינויים") : saving ? "יוצר..." : delivery ? "יצירת תעודת משלוח" : "יצירת הצעת מחיר"}
       </Button>
     </form>
   );

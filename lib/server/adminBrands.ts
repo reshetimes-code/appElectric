@@ -1,7 +1,7 @@
 import { readJson, writeJson } from "@/lib/server/fileStore";
 import { brands as seedBrands } from "@/lib/data/brands";
 import { PHOTOS } from "@/lib/images";
-import { slugify } from "@/lib/utils";
+import { isSameName, slugify } from "@/lib/utils";
 import type { Brand } from "@/lib/types";
 
 const FILE = "admin-brands.json";
@@ -30,6 +30,9 @@ export async function createAdminBrand(nameHe: string): Promise<Brand> {
   if (!trimmed) throw new Error("שם מותג חסר");
 
   const all = await getAllBrands();
+  // Adding a brand that already exists selects it, instead of creating a second copy ("asko-2").
+  const existing = all.find((b) => isSameName(b.nameHe, trimmed) || isSameName(b.slug, trimmed));
+  if (existing) return existing;
   const baseSlug = slugify(trimmed) || `brand-${Date.now().toString(36)}`;
   let slug = baseSlug;
   let n = 2;

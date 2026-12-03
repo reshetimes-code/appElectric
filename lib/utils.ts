@@ -19,6 +19,12 @@ export function formatNumber(value: number) {
   return new Intl.NumberFormat("he-IL").format(value);
 }
 
+/** True when two names differ only by case, spaces or punctuation ("Sub-Zero" and "SUB ZERO"). */
+export function isSameName(a: string, b: string) {
+  const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return norm(a) !== "" && norm(a) === norm(b);
+}
+
 export function slugify(input: string) {
   return input
     .trim()

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDeliveryNotes, createDeliveryNote, type DeliveryNoteInput } from "@/lib/server/deliveryNotes";
+import { parseDeliveryNoteInput } from "@/lib/server/deliveryNoteInput";
 
 export const dynamic = "force-dynamic";
 
@@ -13,27 +14,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as DeliveryNoteInput;
-  if (!body.customerName?.trim() || !body.customerPhone?.trim()) {
-    return NextResponse.json({ error: "יש למלא שם וטלפון של הלקוח" }, { status: 400 });
-  }
-  if (!Array.isArray(body.items) || body.items.length === 0) {
-    return NextResponse.json({ error: "יש להוסיף לפחות מוצר אחד" }, { status: 400 });
-  }
-  for (const item of body.items) {
-    if (!item.productName?.trim()) return NextResponse.json({ error: "יש למלא שם מוצר לכל פריט" }, { status: 400 });
-    if (!Number.isFinite(item.price) || item.price < 0) return NextResponse.json({ error: "מחיר לא תקין" }, { status: 400 });
-  }
-  const note = await createDeliveryNote({
-    customerName: body.customerName.trim(),
-    customerPhone: body.customerPhone.trim(),
-    customerEmail: body.customerEmail?.trim() || undefined,
-    customerAddress: body.customerAddress?.trim() || undefined,
-    customerCity: body.customerCity?.trim() || undefined,
-    items: body.items.map((i) => ({ productName: i.productName.trim(), price: i.price, quantity: i.quantity || 1 })),
-    discount: body.discount || undefined,
-    deliveryDate: body.deliveryDate || undefined,
-    notes: body.notes?.trim() || undefined,
-  });
+  const parsed = parseDeliveryNoteInput((await request.json()) as DeliveryNoteInput);
+  if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const note = await createDeliveryNote(parsed.input);
   return NextResponse.json({ note }, { status: 201 });
 }

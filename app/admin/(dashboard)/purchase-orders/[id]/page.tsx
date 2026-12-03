@@ -3,6 +3,8 @@ import { getPurchaseOrderById } from "@/lib/server/purchaseOrders";
 import { getSuppliers } from "@/lib/server/suppliers";
 import { PurchaseOrderActions } from "@/components/admin/PurchaseOrderActions";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Button } from "@/components/ui/Button";
+import { Pencil } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 export default async function PurchaseOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -14,9 +16,15 @@ export default async function PurchaseOrderDetailPage({ params }: { params: Prom
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <Breadcrumbs items={[{ label: "הזמנות רכש", href: "/admin/purchase-orders" }, { label: po.poNumber }]} />
-      <div>
-        <h1 dir="ltr" className="text-end font-heading text-2xl font-semibold text-charcoal-900">{po.poNumber}</h1>
-        <p className="mt-1 text-sm text-charcoal-500">נוצרה ב-{new Date(po.createdAt).toLocaleDateString("he-IL")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 dir="ltr" className="text-end font-heading text-2xl font-semibold text-charcoal-900">{po.poNumber}</h1>
+          <p className="mt-1 text-sm text-charcoal-500">נוצרה ב-{new Date(po.createdAt).toLocaleDateString("he-IL")}</p>
+        </div>
+        <Button href={`/admin/purchase-orders/${po.id}/edit`} variant="secondary">
+          <Pencil size={16} />
+          עריכת הזמנת הרכש
+        </Button>
       </div>
 
       <div className="rounded-[var(--radius-card)] border border-sand-300 bg-white p-6">

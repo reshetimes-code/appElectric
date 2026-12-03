@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, PackageCheck } from "lucide-react";
+import { Plus, PackageCheck, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
 import { getDeliveryNotes } from "@/lib/server/deliveryNotes";
@@ -46,6 +46,11 @@ export default async function AdminDeliveryNotesPage() {
               <span className={`pointer-events-none text-xs font-medium ${n.signature ? "text-green-700" : "text-charcoal-500"}`}>
                 {n.signature ? "נחתמה ✓" : "ממתינה לחתימה"}
               </span>
+              {!n.signature && (
+                <Link href={`/admin/delivery-notes/${n.id}/edit`} aria-label={`עריכת ${n.noteNumber}`} title="עריכה" className="relative z-10 shrink-0 rounded-full p-1.5 text-charcoal-400 hover:bg-sand-100 hover:text-charcoal-900">
+                  <Pencil size={15} />
+                </Link>
+              )}
               <DeleteEntityButton endpoint={`/api/admin/delivery-notes/${n.id}`} confirmMessage={`למחוק את תעודת המשלוח ${n.noteNumber}?`} label="מחיקת תעודת משלוח" />
             </div>
           ))}

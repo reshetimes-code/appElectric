@@ -64,6 +64,25 @@ export async function createPurchaseOrder(input: PurchaseOrderInput): Promise<Pu
   return po;
 }
 
+/**
+ * Replaces the editable content of a purchase order; number, dates and history stay.
+ * A supplier's confirmation was for the old content, so it is cleared and the order goes back to draft.
+ */
+export async function updatePurchaseOrder(id: string, input: PurchaseOrderInput): Promise<PurchaseOrder | undefined> {
+  const all = await readJson<StoredPurchaseOrder[]>(FILE, []);
+  const existing = all.find((po) => po.id === id);
+  if (!existing) return undefined;
+  const updated: StoredPurchaseOrder = {
+    ...normalize(existing),
+    ...input,
+    status: existing.status === "confirmed" ? "draft" : existing.status,
+    confirmedAt: existing.status === "confirmed" ? undefined : existing.confirmedAt,
+    updatedAt: new Date().toISOString(),
+  };
+  await writeJson(FILE, all.map((po) => (po.id === id ? updated : po)));
+  return normalize(updated);
+}
+
 export async function updatePurchaseOrderStatus(
   id: string,
   status: PurchaseOrderStatus,

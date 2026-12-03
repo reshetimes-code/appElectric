@@ -53,7 +53,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       )}
 
       <p className="rounded-[var(--radius-control)] bg-brand-50 p-3 text-sm text-charcoal-700">
-        לכל מוצר — כולל 68 מוצרי הדמו — אפשר ללחוץ <strong>&quot;תמונות&quot;</strong> כדי להעלות תמונות אמיתיות משלכם,
+        לכל מוצר אפשר ללחוץ <strong>&quot;תמונות&quot;</strong> כדי להעלות תמונות אמיתיות משלכם,
         ו<strong>&quot;פרטים&quot;</strong> כדי לערוך שם, מחיר, תיאור, סיווג, מלאי וזמינות. שדות מובנים (מפרט, מידות וכו&apos;)
         נשארים כפי שהם מוגדרים במערכת.
       </p>
